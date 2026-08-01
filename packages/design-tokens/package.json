@@ -1,0 +1,6 @@
+{
+  "name": "@school-os/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Global and semantic design token definitions (05_UI_UX_DESIGN_SYSTEM.md Section 42)"
+}

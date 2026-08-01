@@ -1,0 +1,6 @@
+{
+  "name": "@school-os/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "School OS Core API - the single backend service (DEC-004)"
+}
