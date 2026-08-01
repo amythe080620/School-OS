@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "preserve",
+    "allowJs": false,
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@school-os/shared-types": ["../../packages/shared-types/src"],
+      "@school-os/shared-validation": ["../../packages/shared-validation/src"],
+      "@school-os/design-tokens": ["../../packages/design-tokens/src"],
+      "@school-os/ui-components": ["../../packages/ui-components/src"],
+      "@school-os/api-client": ["../../packages/api-client/src"],
+      "@school-os/config": ["../../packages/config/src"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  /* Global tokens (05_UI_UX_DESIGN_SYSTEM.md Section 42) - minimal starter set,
+     expanded when packages/design-tokens is populated in a later task. */
+  --color-background: #ffffff;
+  --color-foreground: #0a0a0a;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
