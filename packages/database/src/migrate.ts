@@ -1,0 +1,180 @@
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { sql } from "drizzle-orm";
+import { getDatabaseClient, closeDatabaseClient } from "./client";
+import { internalHealthCheckPolicyName } from "./schema/_internal";
+
+/**
+ * Migration runner.
+ *
+ * Applies every not-yet-applied migration from database/migrations, in
+ * order, tracked via Drizzle's own migrations-journal table
+ * (03_DATABASE_ARCHITECTURE.md Section 2.8: ordered, reversible - reversal
+ * for this framework's migrations is handled by generating a new
+ * corrective migration, drizzle-kit's standard forward-only model, rather
+ * than hand-written down-migrations; acceptable at this scale, revisited
+ * per 03_DATABASE_ARCHITECTURE.md Section 9 if reversibility tooling needs
+ * to change at a later growth stage).
+ *
+ * Also applies the Row Level Security policy for the internal health-check
+ * table (Drizzle's schema builder only supports .enableRLS(), not policy
+ * authoring - this is applied as explicit, reviewable raw SQL immediately
+ * after the schema migration, consistent with 03_DATABASE_ARCHITECTURE.md
+ * Section 5.2's requirement that RLS be a reviewable, non-optional part of
+ * every tenant-owned - or, here, infrastructure - table's creation).
+ */
+async function runMigrations(): Promise<void> {
+  const db = getDatabaseClient();
+
+  console.log("Applying migrations from database/migrations ...");
+  await migrate(db, { migrationsFolder: "../../database/migrations" });
+  console.log("Migrations applied successfully.");
+
+  console.log("Applying Row Level Security policy for _internal_health_check ...");
+  await db.execute(
+    sql.raw(`
+      DROP POLICY IF EXISTS ${internalHealthCheckPolicyName} ON _internal_health_check;
+      CREATE POLICY ${internalHealthCheckPolicyName}
+        ON _internal_health_check
+        FOR SELECT
+        TO PUBLIC
+        USING (is_deleted = false);
+    `),
+  );
+  console.log("RLS policy applied successfully.");
+
+  // ---------------------------------------------------------------------
+  // Task 1.6 — Row Level Security policies for all core platform tables.
+  //
+  // Pattern (standard for Supabase, per DEC-002/DEC-005): every policy
+  // resolves the caller's own school_id via a subquery against
+  // user_account keyed on auth.uid() - the JWT-derived current-user id
+  // Supabase's PostgREST layer makes available automatically to every
+  // query issued through the User/Server Client (03_DATABASE_ARCHITECTURE.md
+  // Section 5.2's "database connection/session used by the application
+  // layer carries the resolved tenant context"). The Database Client
+  // (client.ts, direct Postgres access) bypasses PostgREST and therefore
+  // auth.uid() - it relies on application-layer tenant scoping instead
+  // (Section 1.3), consistent with the independently-sufficient-layers
+  // principle in 09_SECURITY_GUIDE.md Section 5.
+  //
+  // Super Admins (is_super_admin = true, school_id null) see across all
+  // tenants by design - this is the audited, explicit cross-tenant path
+  // fixed in 01_MASTER_HANDBOOK.md Section 9 and 09_SECURITY_GUIDE.md
+  // Section 5, expressed here as an OR clause on every policy rather than
+  // a bypass, so it remains reviewable per-table rather than implicit.
+  // ---------------------------------------------------------------------
+  console.log("Applying Row Level Security policies for core platform tables ...");
+  await db.execute(
+    sql.raw(`
+      -- Reusable helper: the caller's own school_id (null for Super Admin/unauthenticated).
+      CREATE OR REPLACE FUNCTION current_user_school_id() RETURNS uuid AS $$
+        SELECT school_id FROM user_account WHERE id = auth.uid() AND is_deleted = false;
+      $$ LANGUAGE sql STABLE SECURITY DEFINER;
+
+      CREATE OR REPLACE FUNCTION current_user_is_super_admin() RETURNS boolean AS $$
+        SELECT COALESCE(
+          (SELECT is_super_admin FROM user_account WHERE id = auth.uid() AND is_deleted = false),
+          false
+        );
+      $$ LANGUAGE sql STABLE SECURITY DEFINER;
+
+      -- school: a user may see their own School; Super Admin sees all.
+      DROP POLICY IF EXISTS school_tenant_isolation ON school;
+      CREATE POLICY school_tenant_isolation ON school FOR SELECT
+        USING (id = current_user_school_id() OR current_user_is_super_admin());
+
+      -- branch, school_settings, user_account, user_role, user_session,
+      -- audit_log_entry, file_reference, feature_flag, notification_template:
+      -- all scoped by their own school_id column, identical pattern.
+      DROP POLICY IF EXISTS branch_tenant_isolation ON branch;
+      CREATE POLICY branch_tenant_isolation ON branch FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS school_settings_tenant_isolation ON school_settings;
+      CREATE POLICY school_settings_tenant_isolation ON school_settings FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS user_account_tenant_isolation ON user_account;
+      CREATE POLICY user_account_tenant_isolation ON user_account FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS user_role_tenant_isolation ON user_role;
+      CREATE POLICY user_role_tenant_isolation ON user_role FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS user_session_tenant_isolation ON user_session;
+      CREATE POLICY user_session_tenant_isolation ON user_session FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS audit_log_entry_tenant_isolation ON audit_log_entry;
+      CREATE POLICY audit_log_entry_tenant_isolation ON audit_log_entry FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS file_reference_tenant_isolation ON file_reference;
+      CREATE POLICY file_reference_tenant_isolation ON file_reference FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      -- feature_flag, notification_template: nullable school_id means
+      -- "platform default" (visible to everyone) OR the caller's own
+      -- School's override OR Super Admin sees all - per the Shared
+      -- Reference Data ownership pattern documented in their schema files.
+      DROP POLICY IF EXISTS feature_flag_tenant_isolation ON feature_flag;
+      CREATE POLICY feature_flag_tenant_isolation ON feature_flag FOR SELECT
+        USING (
+          school_id IS NULL
+          OR school_id = current_user_school_id()
+          OR current_user_is_super_admin()
+        );
+
+      DROP POLICY IF EXISTS notification_template_tenant_isolation ON notification_template;
+      CREATE POLICY notification_template_tenant_isolation ON notification_template FOR SELECT
+        USING (
+          school_id IS NULL
+          OR school_id = current_user_school_id()
+          OR current_user_is_super_admin()
+        );
+
+      -- role, permission, role_permission: Platform-owned reference data
+      -- (03_DATABASE_ARCHITECTURE.md Section 3.3) - readable by any
+      -- authenticated user (needed to resolve one's own permissions),
+      -- never school-scoped since they carry no school_id at all.
+      DROP POLICY IF EXISTS role_readable ON role;
+      CREATE POLICY role_readable ON role FOR SELECT TO authenticated USING (true);
+
+      DROP POLICY IF EXISTS permission_readable ON permission;
+      CREATE POLICY permission_readable ON permission FOR SELECT TO authenticated USING (true);
+
+      DROP POLICY IF EXISTS role_permission_readable ON role_permission;
+      CREATE POLICY role_permission_readable ON role_permission FOR SELECT TO authenticated USING (true);
+
+      -- platform_settings: Super Admin only (03_DATABASE_ARCHITECTURE.md
+      -- Section 5.2: "Platform-owned tables are exempt from tenant-scoped
+      -- RLS but remain protected by role-based policies restricting them
+      -- to Super Admin context only").
+      DROP POLICY IF EXISTS platform_settings_super_admin_only ON platform_settings;
+      CREATE POLICY platform_settings_super_admin_only ON platform_settings FOR SELECT
+        USING (current_user_is_super_admin());
+
+      -- CRITICAL: RLS policies alone do not grant access - Postgres denies
+      -- a role outright at the table-privilege level before RLS policies
+      -- are even evaluated. Both are required together (discovered via
+      -- real local testing, Task 1.6 - see task report). Never grant
+      -- INSERT/UPDATE/DELETE here: Phase 1 has no write-path business
+      -- logic yet, and granting only SELECT keeps the authenticated role
+      -- read-only until a later task deliberately widens it per-table.
+      GRANT SELECT ON
+        school, branch, school_settings, user_account, user_role, user_session,
+        audit_log_entry, file_reference, feature_flag, notification_template,
+        role, permission, role_permission, platform_settings
+        TO authenticated;
+    `),
+  );
+  console.log("Core platform RLS policies applied successfully.");
+
+  await closeDatabaseClient();
+}
+
+runMigrations().catch((err) => {
+  console.error("Migration failed:", err);
+  process.exit(1);
+});
