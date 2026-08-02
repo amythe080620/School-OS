@@ -5,7 +5,10 @@ import {
   seedPlatformRoles,
   seedPlatformPermissions,
   seedPlatformRolePermissions,
+  seedActionLevelPermissions,
+  seedActionLevelRolePermissions,
 } from "./platform-roles";
+import { seedDefaultPermissionGroups } from "./permission-groups";
 
 /**
  * Seed framework.
@@ -15,7 +18,8 @@ import {
  * consistent with the idempotency principle already fixed platform-wide in
  * 04_API_STANDARDS.md Section 20). Registered seeds run in array order,
  * so later seeds may depend on earlier ones - platform-roles must run
- * before platform-permissions' role_permission wiring.
+ * before platform-permissions' role_permission wiring, and both before
+ * the Task 1.8 action-level/permission-group seeds.
  */
 
 export type SeedFunction = (db: PostgresJsDatabase<typeof schema>) => Promise<void>;
@@ -24,6 +28,9 @@ const registeredSeeds: Array<{ name: string; run: SeedFunction }> = [
   { name: "platform-roles", run: seedPlatformRoles },
   { name: "platform-permissions", run: seedPlatformPermissions },
   { name: "platform-role-permissions", run: seedPlatformRolePermissions },
+  { name: "action-level-permissions", run: seedActionLevelPermissions },
+  { name: "action-level-role-permissions", run: seedActionLevelRolePermissions },
+  { name: "default-permission-groups", run: seedDefaultPermissionGroups },
 ];
 
 export async function runSeeds(): Promise<void> {

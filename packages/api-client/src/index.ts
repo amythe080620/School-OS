@@ -8,7 +8,11 @@ export {
   AuthProvider,
   useAuth,
   useIsAuthenticated,
+  useHasPermission,
   type AuthState,
   type AuthContextValue,
 } from "./auth-provider";
 export { RequireAuth } from "./require-auth-guard";
+export { createRbacApiClient, type RbacApiClient, type MyPermissionsResponse } from "./rbac-client";
+export { PermissionGuard, RequirePermissionPage } from "./permission-guard";
+export { DynamicMenu, type MenuItem } from "./dynamic-menu";

@@ -155,6 +155,37 @@ async function runMigrations(): Promise<void> {
       CREATE POLICY platform_settings_super_admin_only ON platform_settings FOR SELECT
         USING (current_user_is_super_admin());
 
+      -- Task 1.8 RBAC extension: permission_group, permission_group_permission,
+      -- user_permission_group. permission_group follows the same nullable-
+      -- schoolId default/override visibility as feature_flag/notification_template
+      -- (NULL = Platform default group, visible to everyone; set = a
+      -- School's own custom group, visible only within that School).
+      DROP POLICY IF EXISTS permission_group_tenant_isolation ON permission_group;
+      CREATE POLICY permission_group_tenant_isolation ON permission_group FOR SELECT
+        USING (
+          school_id IS NULL
+          OR school_id = current_user_school_id()
+          OR current_user_is_super_admin()
+        );
+
+      -- permission_group_permission has no school_id of its own - visibility
+      -- follows its parent permission_group's, via subquery.
+      DROP POLICY IF EXISTS permission_group_permission_tenant_isolation ON permission_group_permission;
+      CREATE POLICY permission_group_permission_tenant_isolation ON permission_group_permission FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM permission_group pg
+            WHERE pg.id = permission_group_permission.permission_group_id
+              AND (pg.school_id IS NULL OR pg.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      DROP POLICY IF EXISTS user_permission_group_tenant_isolation ON user_permission_group;
+      CREATE POLICY user_permission_group_tenant_isolation ON user_permission_group FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      GRANT SELECT ON permission_group, permission_group_permission, user_permission_group TO authenticated;
+
       -- CRITICAL: RLS policies alone do not grant access - Postgres denies
       -- a role outright at the table-privilege level before RLS policies
       -- are even evaluated. Both are required together (discovered via

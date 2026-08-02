@@ -24,7 +24,11 @@ export type AuthAuditAction =
   | "password_reset_completed"
   | "email_verified"
   | "session_refreshed"
-  | "session_refresh_reuse_detected";
+  | "session_refresh_reuse_detected"
+  | "role_assigned"
+  | "role_revoked"
+  | "permission_group_assigned"
+  | "permission_group_revoked";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

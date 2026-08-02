@@ -1,7 +1,7 @@
 import { resolveAuthenticatedUser } from "../resolvers/user-context-resolver";
 import { resolveTenantContext, type TenantContext } from "../resolvers/tenant-resolver";
 import { apiError, type ApiErrorBody } from "../../../shared/response";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 /**
  * Auth Guard.
@@ -16,21 +16,28 @@ import { NextResponse } from "next/server";
  * Auth (resolveAuthenticatedUser) -> Tenant Context (resolveTenantContext)
  * -> only then does the wrapped handler (business logic) run. Role/
  * Permission checks (the remaining two steps of the full Authorization
- * Flow, 02_SYSTEM_ARCHITECTURE.md Section 8) are explicitly NOT
- * implemented here - Task 1.7 excludes Roles and Permissions; this guard
- * only proves "who is this" and "which tenant do they belong to," not
- * "are they allowed to do this specific thing." A future task adds a
- * requireRole()/requirePermission() layer composing on top of this one.
+ * Flow, 02_SYSTEM_ARCHITECTURE.md Section 8) were added in Task 1.8 via
+ * requirePermission (modules/rbac/guards/require-permission.ts), which
+ * composes on top of this guard rather than duplicating it.
+ *
+ * The handler receives the original NextRequest as its second parameter
+ * (needed for POST/PATCH handlers to read a request body) alongside the
+ * resolved AuthenticatedRequestContext - GET handlers with no need for it
+ * simply omit the second parameter, per standard TypeScript optional-
+ * trailing-parameter ergonomics.
  */
 
 export interface AuthenticatedRequestContext extends TenantContext {
   userEmail: string;
 }
 
-type ProtectedHandler = (context: AuthenticatedRequestContext) => Promise<NextResponse>;
+type ProtectedHandler = (
+  context: AuthenticatedRequestContext,
+  request: NextRequest,
+) => Promise<NextResponse>;
 
 export function requireAuth(handler: ProtectedHandler) {
-  return async (): Promise<NextResponse<ApiErrorBody> | NextResponse> => {
+  return async (request: NextRequest): Promise<NextResponse<ApiErrorBody> | NextResponse> => {
     const user = await resolveAuthenticatedUser();
 
     if (!user) {
@@ -52,6 +59,6 @@ export function requireAuth(handler: ProtectedHandler) {
       );
     }
 
-    return handler({ ...tenantContext, userEmail: user.email ?? "" });
+    return handler({ ...tenantContext, userEmail: user.email ?? "" }, request);
   };
 }

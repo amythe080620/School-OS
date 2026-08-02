@@ -7,22 +7,33 @@ import {
   type SessionInfo,
   type AuthApiClient,
 } from "./auth-client";
+import { createRbacApiClient, type RbacApiClient } from "./rbac-client";
 
 /**
  * Authentication Provider (Task 1.7 "Authentication Provider" / "Authentication Hooks").
  *
- * A single React context every Portal app wraps its tree with. Holds only
- * identity/tenant state (SessionInfo) - deliberately no Role/Permission
- * state (Task 1.7 excludes both). Session state is fetched from
- * apps/api's /v1/auth/session endpoint on mount, not derived from a
- * client-side-readable cookie (the Supabase session cookie is httpOnly by
- * design, per 09_SECURITY_GUIDE.md's Session Management requirements -
- * client-side JS cannot and must not read it directly).
+ * A single React context every Portal app wraps its tree with. Holds
+ * identity/tenant state (SessionInfo) AND, as of Task 1.8, the caller's
+ * effective permission set and Role names - Task 1.7 deliberately
+ * excluded both since Roles/Permissions didn't exist yet architecturally;
+ * this is the planned extension point, not a rewrite of Task 1.7's
+ * session-management logic (login/logout/refresh below are unchanged from
+ * Task 1.7 except where explicitly noted).
+ *
+ * Session AND permissions are fetched from apps/api on mount/refresh, not
+ * derived from a client-side-readable cookie (the Supabase session cookie
+ * is httpOnly by design, per 09_SECURITY_GUIDE.md's Session Management
+ * requirements - client-side JS cannot and must not read it directly).
  */
 
 export type AuthState =
   | { status: "loading" }
-  | { status: "authenticated"; session: SessionInfo }
+  | {
+      status: "authenticated";
+      session: SessionInfo;
+      permissions: Set<string>;
+      roles: string[];
+    }
   | { status: "unauthenticated" };
 
 export interface AuthContextValue {
@@ -46,24 +57,35 @@ export interface AuthProviderProps {
 
 export function AuthProvider({ apiBaseUrl, children }: AuthProviderProps) {
   const [client] = useState(() => createAuthApiClient(apiBaseUrl));
+  const [rbacClient] = useState<RbacApiClient>(() => createRbacApiClient(apiBaseUrl));
   const [state, setState] = useState<AuthState>({ status: "loading" });
 
   const refresh = useCallback(async () => {
     try {
       const session = await client.getSession();
-      setState({ status: "authenticated", session });
+      // Task 1.8: fetch permissions/roles alongside session, in parallel -
+      // both calls are independent reads of the same authenticated
+      // request context, no ordering dependency between them.
+      const myPermissions = await rbacClient.getMyPermissions();
+      setState({
+        status: "authenticated",
+        session,
+        permissions: new Set(myPermissions.permissions),
+        roles: myPermissions.roles,
+      });
     } catch (err) {
       if (err instanceof ApiClientError && err.code === "AUTH_UNAUTHENTICATED") {
         setState({ status: "unauthenticated" });
       } else {
-        // A non-auth failure (network, 500) is treated as unauthenticated
-        // for UI purposes - a protected screen must never render as if
-        // logged in when session status is genuinely unknown
+        // A non-auth failure (network, 500, or the permissions fetch
+        // itself failing) is treated as unauthenticated for UI purposes -
+        // a protected screen must never render as if logged in (with
+        // stale or absent permissions) when status is genuinely unknown
         // (fail-closed, 02_SYSTEM_ARCHITECTURE.md Section 16).
         setState({ status: "unauthenticated" });
       }
     }
-  }, [client]);
+  }, [client, rbacClient]);
 
   useEffect(() => {
     void refresh();
@@ -112,4 +134,16 @@ export function useAuth(): AuthContextValue {
 export function useIsAuthenticated(): boolean {
   const { state } = useAuth();
   return state.status === "authenticated";
+}
+
+/**
+ * Task 1.8: convenience hook for permission-based UI decisions. Returns
+ * false while loading/unauthenticated - a permission-gated element never
+ * renders speculatively before the real answer is known
+ * (fail-closed, matching AuthProvider's own refresh() failure handling).
+ */
+export function useHasPermission(permission: string): boolean {
+  const { state } = useAuth();
+  if (state.status !== "authenticated") return false;
+  return state.permissions.has(permission) || state.session.isSuperAdmin;
 }

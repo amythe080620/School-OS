@@ -86,6 +86,108 @@ export const seedPlatformPermissions = async (
 };
 
 /**
+ * Task 1.8: granular, action-level permissions (Create/Read/Update/Delete)
+ * for the resources Phase 1 actually implements (School, Branch, User,
+ * Role). ADDITIVE to the coarse permissions seeded above by
+ * seedPlatformPermissions - "Never rewrite completed work" (per the
+ * Implementation Mode principles) means the Task 1.6 permissions are
+ * never removed or renamed, only extended alongside.
+ *
+ * Export and Approve are reserved action types (defined in the
+ * PermissionAction vocabulary, apps/api/src/modules/rbac/action-types.ts)
+ * but no concrete "export" or "approve" permission is seeded for any
+ * resource here - no Phase 1 resource has a real export/approve behavior
+ * yet, and fabricating permissions with no feature behind them would
+ * violate YAGNI (06_DEVELOPMENT_RULES.md Section 21). They are added when
+ * the feature that needs them is actually built.
+ */
+export const seedActionLevelPermissions = async (
+  db: PostgresJsDatabase<typeof schema>,
+): Promise<void> => {
+  const resources = ["school", "branch", "user", "role"] as const;
+  const actions = ["create", "read", "update", "delete"] as const;
+
+  const values = resources.flatMap((resource) =>
+    actions.map((action) => ({
+      key: `${resource}:${action}`,
+      description: `${action[0]!.toUpperCase()}${action.slice(1)} ${resource} records.`,
+    })),
+  );
+
+  await db.insert(schema.permission).values(values).onConflictDoNothing({
+    target: schema.permission.key,
+  });
+};
+
+/**
+ * Wires the granular permissions to roles, additive to
+ * seedPlatformRolePermissions's existing coarse-permission wiring:
+ * - super_admin: full CRUD on school (platform-level tenant management).
+ * - school_owner / school_administrator: full CRUD on branch, user, role
+ *   within their own School (already tenant-scoped via RLS + application
+ *   tenant context, per 03_DATABASE_ARCHITECTURE.md Section 5.1 - a
+ *   Role's permission does not itself carry tenant scope, the request
+ *   context does).
+ * - branch_head: read-only on branch/user/role - operates within a Branch,
+ *   does not manage School-wide User/Role assignment
+ *   (01_MASTER_HANDBOOK.md Section 12's Role definitions).
+ */
+export const seedActionLevelRolePermissions = async (
+  db: PostgresJsDatabase<typeof schema>,
+): Promise<void> => {
+  const roles = await db.select().from(schema.role);
+  const permissions = await db.select().from(schema.permission);
+
+  const roleByName = new Map(roles.map((r) => [r.name, r]));
+  const permByKey = new Map(permissions.map((p) => [p.key, p]));
+
+  const superAdmin = roleByName.get("super_admin");
+  const schoolOwner = roleByName.get("school_owner");
+  const schoolAdmin = roleByName.get("school_administrator");
+  const branchHead = roleByName.get("branch_head");
+
+  if (!superAdmin || !schoolOwner || !schoolAdmin || !branchHead) {
+    throw new Error(
+      "seedActionLevelRolePermissions: expected roles missing - run seedPlatformRoles first.",
+    );
+  }
+
+  const assignments: Array<{ roleId: string; permissionId: string }> = [];
+
+  const addFullCrud = (roleId: string, resource: string) => {
+    for (const action of ["create", "read", "update", "delete"]) {
+      const perm = permByKey.get(`${resource}:${action}`);
+      if (perm) assignments.push({ roleId, permissionId: perm.id });
+    }
+  };
+  const addReadOnly = (roleId: string, resource: string) => {
+    const perm = permByKey.get(`${resource}:read`);
+    if (perm) assignments.push({ roleId, permissionId: perm.id });
+  };
+
+  addFullCrud(superAdmin.id, "school");
+
+  for (const roleId of [schoolOwner.id, schoolAdmin.id]) {
+    addFullCrud(roleId, "branch");
+    addFullCrud(roleId, "user");
+    addFullCrud(roleId, "role");
+  }
+
+  addReadOnly(branchHead.id, "branch");
+  addReadOnly(branchHead.id, "user");
+  addReadOnly(branchHead.id, "role");
+
+  if (assignments.length > 0) {
+    await db
+      .insert(schema.rolePermission)
+      .values(assignments)
+      .onConflictDoNothing({
+        target: [schema.rolePermission.roleId, schema.rolePermission.permissionId],
+      });
+  }
+};
+
+/**
  * Wires the minimal Phase 1 Role-Permission assignments: super_admin gets
  * platform:manage_schools; school_owner and school_administrator get the
  * three school:* permissions. Every other Role has zero permissions in
