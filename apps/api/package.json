@@ -2,5 +2,32 @@
   "name": "@school-os/api",
   "version": "0.1.0",
   "private": true,
-  "description": "School OS Core API - the single backend service (DEC-004)"
+  "description": "School OS Core API - the single backend service (DEC-004)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/run-all.ts"
+  },
+  "dependencies": {
+    "@school-os/config": "*",
+    "@school-os/database": "*",
+    "@school-os/shared-validation": "*",
+    "@supabase/ssr": "^0.12.4",
+    "next": "^16.2.12",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.6",
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "eslint": "9.39.5",
+    "eslint-config-next": "^16.2.12",
+    "tsx": "^4.23.1",
+    "typescript": "6.0.3"
+  }
 }

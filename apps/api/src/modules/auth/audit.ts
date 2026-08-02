@@ -1,0 +1,44 @@
+import { getDatabaseClient, schema } from "@school-os/database";
+
+/**
+ * Auth audit trail (09_SECURITY_GUIDE.md Section 21: "every authentication
+ * event - success and failure - ... is audit-logged without exception").
+ * Writes to audit_log_entry (03_DATABASE_ARCHITECTURE.md Section 3.11),
+ * the same table every other module's audit trail uses - auth events are
+ * not a special case architecturally, consistent with
+ * 04_API_STANDARDS.md Section 23's "notifications are not a special case"
+ * precedent applied here to audit logging.
+ *
+ * schoolId is nullable and genuinely null for pre-tenant-resolution events
+ * (e.g., a failed login before any user_account is matched) - these are
+ * Platform-level entries per 03_DATABASE_ARCHITECTURE.md Section 3.11's
+ * ownership note, not an omission.
+ */
+
+export type AuthAuditAction =
+  | "login_success"
+  | "login_failure"
+  | "logout"
+  | "magic_link_requested"
+  | "password_reset_requested"
+  | "password_reset_completed"
+  | "email_verified"
+  | "session_refreshed"
+  | "session_refresh_reuse_detected";
+
+export async function recordAuthAuditEntry(params: {
+  action: AuthAuditAction;
+  actorUserId?: string;
+  schoolId?: string | null;
+  metadata?: Record<string, unknown>;
+}): Promise<void> {
+  const db = getDatabaseClient();
+
+  await db.insert(schema.auditLogEntry).values({
+    schoolId: params.schoolId ?? null,
+    actorUserId: params.actorUserId ?? null,
+    action: params.action,
+    entityType: "auth_session",
+    metadata: params.metadata ?? null,
+  });
+}
