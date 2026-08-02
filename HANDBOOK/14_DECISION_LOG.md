@@ -99,3 +99,24 @@
 
 
 **End of DEC-001 through DEC-016 — entries continue below as implementation proceeds. (DEC-017/DEC-018, present here as unauthorized entries not made by the Owner or approved in this conversation, were removed during Task 1.3 self-review — see task report.)**
+
+---
+
+## DEC-017 — Email Notification Channel: Resend
+**Status:** 🔒 LOCKED — APPROVED | **Version:** 1.0 | **State:** LOCKED
+- **Date:** Task 1.4, explicitly authorized by Owner (superseding the unauthorized DEC-017 removed in Task 1.3).
+- Resolves the "channel specifics are a future implementation decision" deferral in `02_SYSTEM_ARCHITECTURE.md` §11 for the email delivery channel. Consumed only by the Notification Service (`02` §4.7) — no other module sends email directly, per that section's decoupled dispatch principle.
+- **Scope discipline:** configuration variables are declared now (Task 1.4) as **optional** in `serverEnvSchema` — real Resend credentials are not required to boot the app in Phase 1. The Communication Module that actually consumes them is Phase 4 scope (`07_PHASE_DEVELOPMENT_PLAN.md` §27.4); making them mandatory now would block every earlier phase's ability to run.
+
+## DEC-018 — Messaging Notification Channel: WhatsApp Cloud API
+**Status:** 🔒 LOCKED — APPROVED | **Version:** 1.0 | **State:** LOCKED
+- **Date:** Task 1.4, explicitly authorized by Owner (superseding the unauthorized DEC-018 removed in Task 1.3).
+- Resolves the same `02_SYSTEM_ARCHITECTURE.md` §11 deferral for a messaging channel, relevant to Parent/Guardian communication given regional usage patterns implied by `01_MASTER_HANDBOOK.md` §39 (Hindi/English internationalization). Consumed only by the Notification Service, identically to DEC-017.
+- **Scope discipline:** identical to DEC-017 — optional configuration now, required only when the Communication Module is actually implemented in Phase 4.
+
+## DEC-019 — Monitoring Vendor: Not Yet Selected
+**Status:** 🟡 OPEN — NO VENDOR SELECTED | **Version:** 1.0 | **State:** ACTIVE
+- `02_SYSTEM_ARCHITECTURE.md` §14 requires monitoring infrastructure; no vendor has been named by the Owner. Naming one here would be inventing an unapproved decision.
+- **Interim approach:** structured logging (`LOG_LEVEL`, already configured) is the only monitoring-adjacent signal available in Phase 1. No monitoring-vendor environment variables are declared until this decision is made explicitly.
+
+**End of DEC-001 through DEC-019 — entries continue below as implementation proceeds.**
