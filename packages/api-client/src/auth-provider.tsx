@@ -87,9 +87,39 @@ export function AuthProvider({ apiBaseUrl, children }: AuthProviderProps) {
     }
   }, [client, rbacClient]);
 
+  // Task 1.11 (Foundation Lock) fix: the mount-time check is inlined here
+  // rather than calling refresh() (above) from this effect - this package
+  // had no lint script until Task 1.11 added one, and doing so surfaced
+  // the exact same react-hooks/set-state-in-effect issue already found
+  // and fixed in admin-portal's screens (Tasks 1.9-1.10): calling a
+  // useCallback-wrapped async function that eventually calls setState is
+  // still flagged as a synchronous setState-in-effect. refresh() itself
+  // is unchanged and still used by login() and any manual refresh call -
+  // only this initial mount check is restructured.
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+
+    async function checkSession() {
+      try {
+        const session = await client.getSession();
+        const myPermissions = await rbacClient.getMyPermissions();
+        if (cancelled) return;
+        setState({
+          status: "authenticated",
+          session,
+          permissions: new Set(myPermissions.permissions),
+          roles: myPermissions.roles,
+        });
+      } catch {
+        if (!cancelled) setState({ status: "unauthenticated" });
+      }
+    }
+
+    void checkSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [client, rbacClient]);
 
   const login = useCallback(
     async (email: string, password: string, rememberMe = false) => {
