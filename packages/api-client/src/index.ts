@@ -16,3 +16,11 @@ export { RequireAuth } from "./require-auth-guard";
 export { createRbacApiClient, type RbacApiClient, type MyPermissionsResponse } from "./rbac-client";
 export { PermissionGuard, RequirePermissionPage } from "./permission-guard";
 export { DynamicMenu, type MenuItem } from "./dynamic-menu";
+export {
+  createProfileApiClient,
+  ProfileApiClientError,
+  type ProfileApiClient,
+  type ProfileData,
+  type PreferencesData,
+  type SessionListItem,
+} from "./profile-client";

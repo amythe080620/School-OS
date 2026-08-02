@@ -198,6 +198,30 @@ async function runMigrations(): Promise<void> {
         audit_log_entry, file_reference, feature_flag, notification_template,
         role, permission, role_permission, platform_settings
         TO authenticated;
+
+      -- Task 1.9: user_account.avatar_file_id -> file_reference.id FK,
+      -- added via raw SQL rather than a Drizzle .references() call to
+      -- avoid a circular TypeScript import (schema/identity.ts and
+      -- schema/integrity.ts already reference each other the other
+      -- direction) - see schema/identity.ts's docblock for the full
+      -- explanation. ON DELETE SET NULL: deleting the underlying file
+      -- (e.g., a storage cleanup) never cascades into deleting the user.
+      ALTER TABLE user_account
+        DROP CONSTRAINT IF EXISTS user_account_avatar_file_id_file_reference_id_fk;
+      ALTER TABLE user_account
+        ADD CONSTRAINT user_account_avatar_file_id_file_reference_id_fk
+        FOREIGN KEY (avatar_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
+
+      -- user_preference: strictly own-row visibility, no School-wide
+      -- visibility for any role (unlike every other table so far) -
+      -- preferences are private to the individual, not a School-managed
+      -- resource, so there is deliberately no current_user_school_id() OR
+      -- clause here beyond the Super Admin escape hatch.
+      DROP POLICY IF EXISTS user_preference_own_row_only ON user_preference;
+      CREATE POLICY user_preference_own_row_only ON user_preference FOR SELECT
+        USING (user_id = auth.uid() OR current_user_is_super_admin());
+
+      GRANT SELECT ON user_preference TO authenticated;
     `),
   );
   console.log("Core platform RLS policies applied successfully.");

@@ -95,3 +95,36 @@ export async function listActiveSessions(userId: string) {
     .from(schema.userSession)
     .where(and(eq(schema.userSession.userId, userId), isNull(schema.userSession.revokedAt)));
 }
+
+/**
+ * Terminates one specific session by its own row id (Task 1.9 "Session
+ * Termination" - distinct from revokeAllSessionsForUser's all-sessions
+ * logout). Requires the caller's own userId to match the session's
+ * owner - the same own-resource-only boundary already established for
+ * modules/profile's services - so a user can never terminate another
+ * user's session by guessing/enumerating a session id, even though the
+ * id itself carries no other user's secret data.
+ *
+ * Returns false (rather than throwing) when the session doesn't exist or
+ * doesn't belong to the caller - the Route Handler maps this to a
+ * uniform not-found response, never distinguishing "wrong owner" from
+ * "doesn't exist" (09_SECURITY_GUIDE.md Section 5.4's non-disclosure
+ * principle, applied here to session enumeration).
+ */
+export async function revokeSessionByRowId(userId: string, sessionRowId: string): Promise<boolean> {
+  const db = getDatabaseClient();
+
+  const result = await db
+    .update(schema.userSession)
+    .set({ revokedAt: new Date() })
+    .where(
+      and(
+        eq(schema.userSession.id, sessionRowId),
+        eq(schema.userSession.userId, userId),
+        isNull(schema.userSession.revokedAt),
+      ),
+    )
+    .returning({ id: schema.userSession.id });
+
+  return result.length > 0;
+}

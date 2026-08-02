@@ -16,7 +16,15 @@ export {
 export { initializeDatabase, type InitializationResult } from "./init";
 
 // Storage and Realtime
-export { getStorageBucketName, checkStorageHealth, type StorageHealthResult } from "./storage";
+export {
+  getStorageBucketName,
+  checkStorageHealth,
+  validateAvatarFile,
+  uploadFile,
+  type StorageHealthResult,
+  type FileValidationError,
+  type UploadResult,
+} from "./storage";
 export { checkRealtimeHealth, type RealtimeHealthResult } from "./realtime";
 
 // Errors

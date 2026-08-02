@@ -1,4 +1,5 @@
-import { getServerClient } from "@school-os/database";
+import { getServerClient, getDatabaseClient, schema } from "@school-os/database";
+import { eq } from "drizzle-orm";
 import { createSecureCookieAdapter } from "../../../shared/cookie-adapter";
 import { recordSession, revokeAllSessionsForUser } from "./session-service";
 import { recordAuthAuditEntry } from "../audit";
@@ -97,6 +98,17 @@ export async function loginWithPassword(
     deviceInfo,
     ipAddress,
   });
+
+  // Task 1.9 "Last Login Display" - denormalized onto user_account for
+  // fast, single-row reads on the profile screen, rather than requiring a
+  // query against audit_log_entry (which retains full history for audit
+  // purposes, per 09_SECURITY_GUIDE.md Section 21) every time a profile
+  // page loads.
+  const db = getDatabaseClient();
+  await db
+    .update(schema.userAccount)
+    .set({ lastLoginAt: new Date() })
+    .where(eq(schema.userAccount.id, data.user.id));
 
   await recordAuthAuditEntry({
     action: "login_success",

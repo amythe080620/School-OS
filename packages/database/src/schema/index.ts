@@ -6,3 +6,4 @@ export * from "./session";
 export * from "./integrity";
 export * from "./feature-flag";
 export * from "./notification-template";
+export * from "./user-preference";

@@ -58,3 +58,80 @@ export async function checkStorageHealth(
     };
   }
 }
+
+/**
+ * Real file upload (Task 1.9 - the "later task" this module's original
+ * docblock anticipated). Enforces 09_SECURITY_GUIDE.md Section 16's File
+ * Upload Security requirements at this layer, before the file ever
+ * reaches Supabase Storage: content-type validated against an explicit
+ * allow-list (never trusted from the client-supplied filename/extension
+ * alone) and a hard size ceiling - both checked here, not deferred to the
+ * storage provider.
+ *
+ * Callers (avatar-service.ts) are responsible for authentication/tenant-
+ * context/authorization checks BEFORE calling this - this function only
+ * validates the file itself, consistent with the layered-validation
+ * principle already fixed in 04_API_STANDARDS.md Section 21.
+ */
+const ALLOWED_AVATAR_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+
+export interface FileValidationError {
+  code: "INVALID_MIME_TYPE" | "FILE_TOO_LARGE";
+  message: string;
+}
+
+export function validateAvatarFile(
+  mimeType: string,
+  sizeBytes: number,
+): FileValidationError | null {
+  if (!ALLOWED_AVATAR_MIME_TYPES.includes(mimeType as (typeof ALLOWED_AVATAR_MIME_TYPES)[number])) {
+    return {
+      code: "INVALID_MIME_TYPE",
+      message: `File type "${mimeType}" is not allowed. Use JPEG, PNG, or WebP.`,
+    };
+  }
+  if (sizeBytes > MAX_AVATAR_SIZE_BYTES) {
+    return {
+      code: "FILE_TOO_LARGE",
+      message: `File exceeds the 5MB size limit.`,
+    };
+  }
+  return null;
+}
+
+export interface UploadResult {
+  storagePath: string;
+}
+
+/**
+ * Uploads a validated file buffer to Storage under a tenant-scoped path
+ * (schoolId/userId/filename) - the tenant-scoping in the PATH itself is a
+ * second, structural layer of isolation beyond the database's
+ * file_reference.school_id column (03_DATABASE_ARCHITECTURE.md Section
+ * 1.3's layered-enforcement principle applied to object storage, not only
+ * SQL tables).
+ */
+export async function uploadFile(params: {
+  schoolId: string;
+  userId: string;
+  fileName: string;
+  mimeType: string;
+  data: Buffer | Uint8Array;
+  client?: SupabaseClient;
+}): Promise<UploadResult> {
+  const client = params.client ?? getAdminClient();
+  const bucketName = getStorageBucketName();
+  const storagePath = `${params.schoolId}/${params.userId}/${Date.now()}-${params.fileName}`;
+
+  const { error } = await client.storage.from(bucketName).upload(storagePath, params.data, {
+    contentType: params.mimeType,
+    upsert: false,
+  });
+
+  if (error) {
+    throw new Error(`Storage upload failed: ${error.message}`);
+  }
+
+  return { storagePath };
+}

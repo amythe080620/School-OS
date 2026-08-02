@@ -29,6 +29,16 @@ export const userAccount = pgTable(
     email: text("email").notNull().unique(),
     fullName: text("full_name").notNull(),
     isSuperAdmin: boolean("is_super_admin").notNull().default(false),
+    // Task 1.9 additions:
+    // avatarFileId is intentionally NOT a Drizzle .references() call - file_reference
+    // (schema/integrity.ts) already references userAccount for its uploadedBy
+    // column, so a Drizzle-level reference back here would create a circular
+    // TypeScript import between identity.ts and integrity.ts. The actual FK
+    // constraint (ON DELETE SET NULL) is added via raw SQL in migrate.ts,
+    // exactly the same workaround already used there for RLS policies -
+    // the constraint is real and enforced at the database level either way.
+    avatarFileId: uuid("avatar_file_id"),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

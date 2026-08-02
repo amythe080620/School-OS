@@ -28,7 +28,12 @@ export type AuthAuditAction =
   | "role_assigned"
   | "role_revoked"
   | "permission_group_assigned"
-  | "permission_group_revoked";
+  | "permission_group_revoked"
+  | "profile_updated"
+  | "avatar_updated"
+  | "password_changed"
+  | "preferences_updated"
+  | "session_terminated";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;
