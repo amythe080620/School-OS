@@ -29,6 +29,12 @@ export interface SessionListItem {
   createdAt: string;
 }
 
+export interface ActivityItem {
+  id: string;
+  action: string;
+  createdAt: string;
+}
+
 export class ProfileApiClientError extends Error {
   constructor(
     public readonly code: string,
@@ -96,6 +102,8 @@ export function createProfileApiClient(apiBaseUrl: string) {
       request<{ terminated: true }>(`${apiBaseUrl}/api/v1/sessions/${sessionId}`, {
         method: "DELETE",
       }),
+
+    getActivity: () => request<ActivityItem[]>(`${apiBaseUrl}/api/v1/activity`),
   };
 }
 

@@ -23,4 +23,5 @@ export {
   type ProfileData,
   type PreferencesData,
   type SessionListItem,
+  type ActivityItem,
 } from "./profile-client";

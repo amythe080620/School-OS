@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@school-os/api-client";
 import { loginRequestSchema } from "@school-os/shared-validation";
 import { AuthLayout } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
  */
 export default function LoginPage() {
   const { login, client } = useAuth();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -44,10 +46,11 @@ export default function LoginPage() {
 
     if (!result.success) {
       setFormError(result.message);
+    } else {
+      // Dashboard now exists (Task 1.10) - the "future task's concern"
+      // this comment previously deferred is this task.
+      router.push("/dashboard");
     }
-    // On success, AuthProvider's state updates automatically (useAuth
-    // consumers re-render) - navigation to a post-login destination is a
-    // future task's concern (Dashboard is explicitly excluded here).
   }
 
   async function handleMagicLink() {

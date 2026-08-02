@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { AuthProvider } from "@school-os/api-client";
-import { getClientEnv } from "@school-os/config";
-import { ThemeProvider } from "@/components/theme-provider";
+import { MainLayout } from "@/components/layout/main-layout";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,30 +8,19 @@ export const metadata: Metadata = {
 };
 
 /**
- * Root layout — wraps every screen in AuthProvider (Task 1.7
- * "Authentication Provider") and ThemeProvider (Task 1.9, standalone from
- * AuthProvider since theme must apply pre-authentication too - see
- * theme-provider.tsx's docblock). apiBaseUrl currently equals the
- * Portal's own origin (NEXT_PUBLIC_APP_URL) since apps/api is not yet
- * deployed separately in Phase 1's local/Staging setup; a dedicated
- * NEXT_PUBLIC_API_URL is introduced when apps/api and Portal apps are
- * actually deployed to different origins (08_DEPLOYMENT_GUIDE.md's
- * per-environment model), tracked as a follow-up rather than guessed at
- * now.
+ * Root layout — wraps every screen in MainLayout (Task 1.10), which
+ * itself composes ThemeProvider (Task 1.9), ToastProvider (Task 1.10),
+ * and AuthProvider (Task 1.7) in the order each depends on the last.
  */
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const apiBaseUrl = getClientEnv().NEXT_PUBLIC_APP_URL;
-
   return (
     <html lang="en">
       <body>
-        <ThemeProvider>
-          <AuthProvider apiBaseUrl={apiBaseUrl}>{children}</AuthProvider>
-        </ThemeProvider>
+        <MainLayout>{children}</MainLayout>
       </body>
     </html>
   );
