@@ -25,7 +25,8 @@ School-OS/                          (GitHub repository root — DEC-013)
 │   ├── design-tokens/                # 05 §42 token definitions
 │   ├── ui-components/                # shadcn/ui-based shared component library (05 §43)
 │   ├── api-client/                   # Typed HTTP client — the ONLY sanctioned way any app calls apps/api
-│   └── config/                       # Typed, startup-validated env/config access module
+│   ├── config/                       # Typed, startup-validated env/config access module
+│   └── database/                     # Drizzle client, Supabase client factories, migrations glue (added Task 1.5)
 ├── database/
 │   └── migrations/                   # Drizzle migrations (DEC-006), ordered, reversible (03 §2.8)
 ├── .github/
@@ -135,7 +136,7 @@ config ────────────────────────�
 
 ## 8. Import Boundaries
 
-- **`apps/api` may import:** `packages/shared-types`, `packages/shared-validation`, `packages/config`. **May never import:** `packages/ui-components`, `packages/design-tokens`, `packages/api-client`, or any Portal app.
+- **`apps/api` may import:** `packages/shared-types`, `packages/shared-validation`, `packages/config`, `packages/database` (added Task 1.5 — Drizzle/Supabase client factories, consumed exclusively by the Repository layer per `06_DEVELOPMENT_RULES.md` §23). **May never import:** `packages/ui-components`, `packages/design-tokens`, `packages/api-client`, or any Portal app.
 - **Portal apps may import:** `packages/shared-types`, `packages/shared-validation`, `packages/ui-components`, `packages/api-client`, `packages/config`. **May never import:** anything from inside `apps/api/src/` directly, another Portal app, or Drizzle/database packages.
 - **Within `apps/api`:** `controllers/` may import `services/`; `services/` may import `repositories/`; `repositories/` may import the Drizzle client only. **Reverse imports are prohibited** (a `repository` never imports a `service`; a `service` never imports a `controller`) — this is the Clean Architecture / Repository Pattern boundary (`06` §22–23) made structural, enforced by Module Standards (`11_CODING_STANDARDS.md` §11) and checked by static analysis (`11` §33) once code exists.
 - **Cross-module imports within `apps/api`** (e.g., `school-branch` importing `platform-admin`) go through that module's `services/` public interface only, never reaching into another module's `repositories/` directly — preserving the module boundary fixed in `06_DEVELOPMENT_RULES.md` §7.

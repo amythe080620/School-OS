@@ -120,3 +120,17 @@
 - **Interim approach:** structured logging (`LOG_LEVEL`, already configured) is the only monitoring-adjacent signal available in Phase 1. No monitoring-vendor environment variables are declared until this decision is made explicitly.
 
 **End of DEC-001 through DEC-019 — entries continue below as implementation proceeds.**
+
+---
+
+## DEC-020 — Tracked Risk: drizzle-kit's Transitive esbuild Dev-Server Vulnerability
+
+**Status:** 🟡 ACCEPTED RISK — TRACKED (not blocking, remediation scheduled) | **Version:** 1.0 | **State:** ACTIVE
+- **Date:** Task 1.5
+- **Finding:** `npm audit` reports 4 moderate-severity advisories introduced by `drizzle-kit@0.31.10`'s deprecated transitive dependency chain (`@esbuild-kit/core-utils`, `@esbuild-kit/esm-loader`, bundled `esbuild`): "esbuild enables any website to send any requests to the development server and read the response" (GHSA-67mh-4wv8-2f99).
+- **Attempted remediation:** `npm audit fix --force` offers no in-range fix — it would downgrade `drizzle-kit` to `0.18.1`, a major-version regression almost certainly incompatible with `drizzle-orm@0.45.2` (DEC-006, LOCKED), and would not even fix the underlying issue's root package (`@esbuild-kit/*` was merged into `tsx` upstream, not patched in place).
+- **Risk assessment:** `drizzle-kit` is a **devDependency only** — never bundled into `apps/api`'s production build, never deployed to Staging or Production (`08_DEPLOYMENT_GUIDE.md` §4). The vulnerable esbuild dev-server is exposed only when a developer runs `drizzle-kit generate` locally; exploitation requires a malicious website being open in that same developer's browser at that exact moment, targeting `localhost`. No Production, Staging, or deployed-application exposure exists.
+- **Remediation plan:** re-audited on the same cadence as DEC-015 (weekly via CI once Task 1.23 stands it up; mandatorily before Phase 7 Hardening). If `drizzle-kit` has not published a release with an updated dependency chain by then, an alternative migration-generation tool is evaluated and recorded as a superseding decision.
+- **Authority:** Lead Software Engineer (this session), flagged transparently per the same accepted-risk discipline as DEC-015.
+
+**End of DEC-001 through DEC-020 — entries continue below as implementation proceeds.**
