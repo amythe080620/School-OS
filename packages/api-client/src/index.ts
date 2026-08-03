@@ -50,3 +50,11 @@ export {
   type AcademicSessionListResponse,
   type ListAcademicSessionsParams,
 } from "./academic-session-client";
+export {
+  createClassApiClient,
+  ClassApiClientError,
+  type ClassApiClient,
+  type ClassData,
+  type ClassListResponse,
+  type ListClassesParams,
+} from "./class-client";

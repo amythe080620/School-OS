@@ -104,7 +104,7 @@ export const seedPlatformPermissions = async (
 export const seedActionLevelPermissions = async (
   db: PostgresJsDatabase<typeof schema>,
 ): Promise<void> => {
-  const resources = ["school", "branch", "user", "role", "academic_session"] as const;
+  const resources = ["school", "branch", "user", "role", "academic_session", "class"] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
   const values = resources.flatMap((resource) =>
@@ -191,6 +191,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "user");
     addFullCrud(roleId, "role");
     addFullCrud(roleId, "academic_session");
+    addFullCrud(roleId, "class");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -208,6 +209,18 @@ export const seedActionLevelRolePermissions = async (
   if (branchUpdatePerm) {
     assignments.push({ roleId: branchHead.id, permissionId: branchUpdatePerm.id });
   }
+
+  // Task 2.4: Branch Head manages Classes within their own assigned Branch
+  // (Class Service's own tenant-match check further scopes this to their
+  // exact branchId, same 3-tier model as Branch Management).
+  const classReadPerm = permByKey.get("class:read");
+  const classCreatePerm = permByKey.get("class:create");
+  const classUpdatePerm = permByKey.get("class:update");
+  if (classReadPerm) assignments.push({ roleId: branchHead.id, permissionId: classReadPerm.id });
+  if (classCreatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: classCreatePerm.id });
+  if (classUpdatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: classUpdatePerm.id });
 
   if (assignments.length > 0) {
     await db

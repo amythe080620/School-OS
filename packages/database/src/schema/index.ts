@@ -8,3 +8,4 @@ export * from "./feature-flag";
 export * from "./notification-template";
 export * from "./user-preference";
 export * from "./academic-session";
+export * from "./class";

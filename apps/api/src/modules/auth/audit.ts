@@ -51,7 +51,12 @@ export type AuthAuditAction =
   | "academic_session_activated"
   | "academic_session_closed"
   | "academic_session_archived"
-  | "academic_session_restored";
+  | "academic_session_restored"
+  | "class_created"
+  | "class_updated"
+  | "class_status_changed"
+  | "class_archived"
+  | "class_restored";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

@@ -43,6 +43,13 @@
       "when": 1785748099599,
       "tag": "0005_narrow_captain_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1785750310335,
+      "tag": "0006_complex_quicksilver",
+      "breakpoints": true
     }
   ]
 }
