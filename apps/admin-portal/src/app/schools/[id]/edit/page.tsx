@@ -41,6 +41,8 @@ function EditSchoolForm({ id }: { id: string }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +68,20 @@ function EditSchoolForm({ id }: { id: string }) {
 
   function set(key: keyof typeof fields, value: string) {
     setFields((f) => ({ ...f, [key]: value }));
+  }
+
+  async function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLogoError(null);
+    setIsUploadingLogo(true);
+    try {
+      await client.uploadSchoolLogo(id, file);
+    } catch (err) {
+      setLogoError(err instanceof Error ? err.message : "Could not upload logo.");
+    } finally {
+      setIsUploadingLogo(false);
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -115,6 +131,25 @@ function EditSchoolForm({ id }: { id: string }) {
               <Label htmlFor="name">School name</Label>
               <Input id="name" value={fields.name} onChange={(e) => set("name", e.target.value)} />
               <FieldError id="name-error" message={fieldErrors.name} />
+            </FormField>
+          </FormSection>
+          <FormSection title="Logo">
+            <FormField>
+              <Label htmlFor="logo">School logo</Label>
+              <input
+                id="logo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => void handleLogoChange(e)}
+                disabled={isUploadingLogo}
+                className="block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-md file:border-0 file:bg-neutral-900 file:px-4 file:py-2 file:text-sm file:text-white"
+              />
+              {isUploadingLogo && <p className="mt-2 text-sm text-neutral-600">Uploading…</p>}
+              {logoError && (
+                <p role="alert" className="mt-2 text-sm text-red-600">
+                  {logoError}
+                </p>
+              )}
             </FormField>
           </FormSection>
           <FormSection title="Contact">

@@ -17,6 +17,8 @@ export default function SchoolListPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [sortBy, setSortBy] = useState<"name" | "createdAt">("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const pageSize = 20;
@@ -27,7 +29,14 @@ export default function SchoolListPage() {
       if (!cancelled) setIsLoading(true);
     });
     client
-      .listSchools({ page, pageSize, search: search || undefined, status: status || undefined })
+      .listSchools({
+        page,
+        pageSize,
+        search: search || undefined,
+        status: status || undefined,
+        sortBy,
+        sortOrder,
+      })
       .then((res) => {
         if (cancelled) return;
         setItems(res.items);
@@ -43,7 +52,7 @@ export default function SchoolListPage() {
     return () => {
       cancelled = true;
     };
-  }, [client, page, search, status]);
+  }, [client, page, search, status, sortBy, sortOrder]);
 
   const columns: DataGridColumn<SchoolData>[] = [
     {
@@ -104,6 +113,24 @@ export default function SchoolListPage() {
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
             <option value="cancelled">Cancelled</option>
+          </Select>
+          <Select
+            aria-label="Sort by"
+            value={`${sortBy}:${sortOrder}`}
+            onChange={(e) => {
+              const [by, order] = e.target.value.split(":") as [
+                "name" | "createdAt",
+                "asc" | "desc",
+              ];
+              setSortBy(by);
+              setSortOrder(order);
+            }}
+            className="sm:w-48"
+          >
+            <option value="createdAt:desc">Newest first</option>
+            <option value="createdAt:asc">Oldest first</option>
+            <option value="name:asc">Name A–Z</option>
+            <option value="name:desc">Name Z–A</option>
           </Select>
         </div>
 
