@@ -78,6 +78,8 @@ export const school = pgTable(
  * (03_DATABASE_ARCHITECTURE.md Section 1.3). Every Branch belongs to
  * exactly one School.
  */
+export const branchStatusEnum = pgEnum("branch_status", ["active", "inactive"]);
+
 export const branch = pgTable(
   "branch",
   {
@@ -87,6 +89,23 @@ export const branch = pgTable(
       .references(() => school.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
     code: text("code").notNull(),
+    status: branchStatusEnum("status").notNull().default("active"),
+
+    // Task 2.2 additions, mirroring school's Task 2.1 fields exactly.
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
+    addressLine1: text("address_line1"),
+    addressLine2: text("address_line2"),
+    city: text("city"),
+    state: text("state"),
+    postalCode: text("postal_code"),
+    country: text("country"),
+    timezone: text("timezone"),
+    workingHoursStart: text("working_hours_start"),
+    workingHoursEnd: text("working_hours_end"),
+    // Same circular-import workaround as school.logoFileId - FK added via
+    // raw SQL in migrate.ts.
+    logoFileId: uuid("logo_file_id"),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

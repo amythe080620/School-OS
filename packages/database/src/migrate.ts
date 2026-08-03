@@ -222,6 +222,14 @@ async function runMigrations(): Promise<void> {
         ADD CONSTRAINT school_logo_file_id_file_reference_id_fk
         FOREIGN KEY (logo_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
 
+      -- Task 2.2: branch.logo_file_id -> file_reference.id FK, identical
+      -- circular-import workaround.
+      ALTER TABLE branch
+        DROP CONSTRAINT IF EXISTS branch_logo_file_id_file_reference_id_fk;
+      ALTER TABLE branch
+        ADD CONSTRAINT branch_logo_file_id_file_reference_id_fk
+        FOREIGN KEY (logo_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
+
       -- user_preference: strictly own-row visibility, no School-wide
       -- visibility for any role (unlike every other table so far) -
       -- preferences are private to the individual, not a School-managed

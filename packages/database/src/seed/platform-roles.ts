@@ -196,6 +196,18 @@ export const seedActionLevelRolePermissions = async (
   addReadOnly(branchHead.id, "user");
   addReadOnly(branchHead.id, "role");
 
+  // Task 2.2: "Branch Admin can view/update only their assigned branch" -
+  // resolved as branch_head (our closed 8-Role set has no separate
+  // "Branch Admin" role, same resolution pattern as Task 2.1's "School
+  // Admin" -> school_administrator). Granting branch:update here only
+  // passes the route-level gate; the Service layer
+  // (modules/branch/services/branch-service.ts) restricts branch_head to
+  // their own exact assigned branch, not every branch in their School.
+  const branchUpdatePerm = permByKey.get("branch:update");
+  if (branchUpdatePerm) {
+    assignments.push({ roleId: branchHead.id, permissionId: branchUpdatePerm.id });
+  }
+
   if (assignments.length > 0) {
     await db
       .insert(schema.rolePermission)

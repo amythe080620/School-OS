@@ -34,3 +34,11 @@ export {
   type SchoolListResponse,
   type ListSchoolsParams,
 } from "./school-client";
+export {
+  createBranchApiClient,
+  BranchApiClientError,
+  type BranchApiClient,
+  type BranchData,
+  type BranchListResponse,
+  type ListBranchesParams,
+} from "./branch-client";

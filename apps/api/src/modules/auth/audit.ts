@@ -39,7 +39,13 @@ export type AuthAuditAction =
   | "school_archived"
   | "school_restored"
   | "school_logo_updated"
-  | "school_settings_updated";
+  | "school_settings_updated"
+  | "branch_created"
+  | "branch_updated"
+  | "branch_archived"
+  | "branch_restored"
+  | "branch_status_changed"
+  | "branch_logo_updated";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;
