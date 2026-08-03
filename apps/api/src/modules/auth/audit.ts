@@ -45,7 +45,13 @@ export type AuthAuditAction =
   | "branch_archived"
   | "branch_restored"
   | "branch_status_changed"
-  | "branch_logo_updated";
+  | "branch_logo_updated"
+  | "academic_session_created"
+  | "academic_session_updated"
+  | "academic_session_activated"
+  | "academic_session_closed"
+  | "academic_session_archived"
+  | "academic_session_restored";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

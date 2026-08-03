@@ -104,7 +104,7 @@ export const seedPlatformPermissions = async (
 export const seedActionLevelPermissions = async (
   db: PostgresJsDatabase<typeof schema>,
 ): Promise<void> => {
-  const resources = ["school", "branch", "user", "role"] as const;
+  const resources = ["school", "branch", "user", "role", "academic_session"] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
   const values = resources.flatMap((resource) =>
@@ -190,6 +190,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "branch");
     addFullCrud(roleId, "user");
     addFullCrud(roleId, "role");
+    addFullCrud(roleId, "academic_session");
   }
 
   addReadOnly(branchHead.id, "branch");

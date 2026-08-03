@@ -240,6 +240,29 @@ async function runMigrations(): Promise<void> {
         USING (user_id = auth.uid() OR current_user_is_super_admin());
 
       GRANT SELECT ON user_preference TO authenticated;
+
+      -- Task 2.3: academic_session - same school_id-scoped tenant
+      -- isolation pattern as school/branch.
+      DROP POLICY IF EXISTS academic_session_tenant_isolation ON academic_session;
+      CREATE POLICY academic_session_tenant_isolation ON academic_session FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      GRANT SELECT ON academic_session TO authenticated;
+
+      -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
+      -- Section 9's guidance: use DB constraints for rules structural
+      -- enough to express declaratively): "Only one Academic Session can
+      -- be ACTIVE for a School at any time" (Task 2.3). A partial unique
+      -- index enforces this atomically at the database level, closing the
+      -- race-condition window that pure application-layer check-then-
+      -- update logic would leave open under concurrent activation
+      -- requests - the Service layer's transaction (deactivate old +
+      -- activate new) is defense-in-depth, this index is the actual
+      -- guarantee.
+      DROP INDEX IF EXISTS academic_session_one_active_per_school;
+      CREATE UNIQUE INDEX academic_session_one_active_per_school
+        ON academic_session (school_id)
+        WHERE status = 'active' AND is_deleted = false;
     `),
   );
   console.log("Core platform RLS policies applied successfully.");

@@ -42,3 +42,11 @@ export {
   type BranchListResponse,
   type ListBranchesParams,
 } from "./branch-client";
+export {
+  createAcademicSessionApiClient,
+  AcademicSessionApiClientError,
+  type AcademicSessionApiClient,
+  type AcademicSessionData,
+  type AcademicSessionListResponse,
+  type ListAcademicSessionsParams,
+} from "./academic-session-client";

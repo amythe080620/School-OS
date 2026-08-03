@@ -170,7 +170,22 @@ export async function updateBranch(
   return updated;
 }
 
-export async function archiveBranch(branchId: string, actorUserId: string): Promise<BranchRow> {
+/**
+ * SECURITY FIX (found during Task 2.3): archive/restore previously called
+ * the repository directly with no tenant-match check. Unlike School, this
+ * WAS actively exploitable for Branch: branch:delete is granted to
+ * school_owner/school_administrator (Task 2.2's seed), not Super-Admin-
+ * only, so a School A Administrator could previously archive or restore a
+ * Branch belonging to School B by ID alone.
+ */
+export async function archiveBranch(
+  branchId: string,
+  actorUserId: string,
+  callerSchoolId: string | null,
+  callerBranchId: string | null,
+  callerIsSuperAdmin: boolean,
+): Promise<BranchRow> {
+  await getAccessibleBranchOrThrow(branchId, callerSchoolId, callerBranchId, callerIsSuperAdmin);
   const branch = await setBranchArchived(branchId, true, actorUserId);
   if (!branch) throw new CrossTenantBranchAccessError();
   await recordAuthAuditEntry({
@@ -182,7 +197,24 @@ export async function archiveBranch(branchId: string, actorUserId: string): Prom
   return branch;
 }
 
-export async function restoreBranch(branchId: string, actorUserId: string): Promise<BranchRow> {
+export async function restoreBranch(
+  branchId: string,
+  actorUserId: string,
+  callerSchoolId: string | null,
+  callerBranchId: string | null,
+  callerIsSuperAdmin: boolean,
+): Promise<BranchRow> {
+  // getAccessibleBranchOrThrow rejects soft-deleted rows by design; restore
+  // is the legitimate exception, so tenant ownership is checked directly.
+  const existing = await findBranchById(branchId);
+  if (!existing) throw new CrossTenantBranchAccessError();
+  if (!callerIsSuperAdmin) {
+    if (callerBranchId) {
+      if (existing.id !== callerBranchId) throw new CrossTenantBranchAccessError();
+    } else if (existing.schoolId !== callerSchoolId) {
+      throw new CrossTenantBranchAccessError();
+    }
+  }
   const branch = await setBranchArchived(branchId, false, actorUserId);
   if (!branch) throw new CrossTenantBranchAccessError();
   await recordAuthAuditEntry({

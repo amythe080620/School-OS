@@ -10,7 +10,7 @@ export const POST = requirePermission("school:delete", async (context, request) 
   try {
     const parts = request.nextUrl.pathname.split("/");
     const id = parts[parts.length - 2] ?? "";
-    const school = await archiveSchool(id, context.userId);
+    const school = await archiveSchool(id, context.userId, context.schoolId, context.isSuperAdmin);
     return apiSuccess(school);
   } catch (err) {
     if (err instanceof CrossTenantSchoolAccessError) {

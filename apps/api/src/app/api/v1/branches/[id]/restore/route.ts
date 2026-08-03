@@ -9,7 +9,13 @@ export const POST = requirePermission("branch:delete", async (context, request) 
   try {
     const parts = request.nextUrl.pathname.split("/");
     const id = parts[parts.length - 2] ?? "";
-    const branch = await restoreBranch(id, context.userId);
+    const branch = await restoreBranch(
+      id,
+      context.userId,
+      context.schoolId,
+      context.branchId,
+      context.isSuperAdmin,
+    );
     return apiSuccess(branch);
   } catch (err) {
     if (err instanceof CrossTenantBranchAccessError) {

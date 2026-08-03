@@ -143,7 +143,22 @@ export async function updateSchool(
 }
 
 /** Archive (soft delete) — Super Admin only, per requirePermission("school:delete") at the route level, matching "Only Super Admin can create schools" extended to the full lifecycle. */
-export async function archiveSchool(schoolId: string, actorUserId: string): Promise<SchoolRow> {
+/**
+ * SECURITY FIX (found during Task 2.3): archive/restore previously called
+ * the repository directly with no tenant-match check - not currently
+ * exploitable for School specifically (school:delete is Super-Admin-only,
+ * verified in Task 1.8's seed), but fixed for defense-in-depth and
+ * consistency with the same fix applied to Branch below, where the
+ * equivalent gap WAS exploitable (branch:delete is granted to
+ * school_owner/school_administrator, not Super-Admin-only).
+ */
+export async function archiveSchool(
+  schoolId: string,
+  actorUserId: string,
+  callerSchoolId: string | null,
+  callerIsSuperAdmin: boolean,
+): Promise<SchoolRow> {
+  await getOwnedSchoolOrThrow(schoolId, callerSchoolId, callerIsSuperAdmin);
   const school = await setSchoolArchived(schoolId, true, actorUserId);
   if (!school) {
     throw new CrossTenantSchoolAccessError();
@@ -156,7 +171,22 @@ export async function archiveSchool(schoolId: string, actorUserId: string): Prom
   return school;
 }
 
-export async function restoreSchool(schoolId: string, actorUserId: string): Promise<SchoolRow> {
+export async function restoreSchool(
+  schoolId: string,
+  actorUserId: string,
+  callerSchoolId: string | null,
+  callerIsSuperAdmin: boolean,
+): Promise<SchoolRow> {
+  // getOwnedSchoolOrThrow rejects soft-deleted rows by design (every other
+  // caller wants that) - restore is the one legitimate exception, so it
+  // checks tenant ownership directly here rather than reusing that helper.
+  const existing = await findSchoolById(schoolId);
+  if (!existing) {
+    throw new CrossTenantSchoolAccessError();
+  }
+  if (!callerIsSuperAdmin && existing.id !== callerSchoolId) {
+    throw new CrossTenantSchoolAccessError();
+  }
   const school = await setSchoolArchived(schoolId, false, actorUserId);
   if (!school) {
     throw new CrossTenantSchoolAccessError();
