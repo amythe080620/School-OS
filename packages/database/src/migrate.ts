@@ -212,6 +212,16 @@ async function runMigrations(): Promise<void> {
         ADD CONSTRAINT user_account_avatar_file_id_file_reference_id_fk
         FOREIGN KEY (avatar_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
 
+      -- Task 2.1: school.logo_file_id -> file_reference.id FK, identical
+      -- circular-import workaround as avatar_file_id above (schema/platform.ts
+      -- and schema/integrity.ts already reference each other the other
+      -- direction).
+      ALTER TABLE school
+        DROP CONSTRAINT IF EXISTS school_logo_file_id_file_reference_id_fk;
+      ALTER TABLE school
+        ADD CONSTRAINT school_logo_file_id_file_reference_id_fk
+        FOREIGN KEY (logo_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
+
       -- user_preference: strictly own-row visibility, no School-wide
       -- visibility for any role (unlike every other table so far) -
       -- preferences are private to the individual, not a School-managed

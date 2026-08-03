@@ -25,3 +25,12 @@ export {
   type SessionListItem,
   type ActivityItem,
 } from "./profile-client";
+export {
+  createSchoolApiClient,
+  SchoolApiClientError,
+  type SchoolApiClient,
+  type SchoolData,
+  type SchoolSettingsData,
+  type SchoolListResponse,
+  type ListSchoolsParams,
+} from "./school-client";

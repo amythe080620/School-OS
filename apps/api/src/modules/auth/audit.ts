@@ -33,7 +33,13 @@ export type AuthAuditAction =
   | "avatar_updated"
   | "password_changed"
   | "preferences_updated"
-  | "session_terminated";
+  | "session_terminated"
+  | "school_created"
+  | "school_updated"
+  | "school_archived"
+  | "school_restored"
+  | "school_logo_updated"
+  | "school_settings_updated";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

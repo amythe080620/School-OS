@@ -167,6 +167,25 @@ export const seedActionLevelRolePermissions = async (
 
   addFullCrud(superAdmin.id, "school");
 
+  // Task 2.1: a School's own leadership can view/edit their own School's
+  // profile (read + update), while onboarding/removing a School tenant
+  // (create/delete) remains exclusively Super Admin's action, per the
+  // task's explicit "Only Super Admin can create schools" requirement.
+  // The Service layer (not seeded here) additionally enforces that this
+  // grant only ever applies to the caller's OWN school - see
+  // modules/school/services/school-service.ts's tenant-match check.
+  const schoolReadPerm = permByKey.get("school:read");
+  const schoolUpdatePerm = permByKey.get("school:update");
+  if (schoolReadPerm) {
+    assignments.push({ roleId: schoolOwner.id, permissionId: schoolReadPerm.id });
+    assignments.push({ roleId: schoolAdmin.id, permissionId: schoolReadPerm.id });
+    assignments.push({ roleId: branchHead.id, permissionId: schoolReadPerm.id });
+  }
+  if (schoolUpdatePerm) {
+    assignments.push({ roleId: schoolOwner.id, permissionId: schoolUpdatePerm.id });
+    assignments.push({ roleId: schoolAdmin.id, permissionId: schoolUpdatePerm.id });
+  }
+
   for (const roleId of [schoolOwner.id, schoolAdmin.id]) {
     addFullCrud(roleId, "branch");
     addFullCrud(roleId, "user");

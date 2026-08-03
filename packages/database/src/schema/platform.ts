@@ -44,6 +44,26 @@ export const school = pgTable(
     slug: text("slug").notNull().unique(),
     subscriptionStatus: subscriptionStatusEnum("subscription_status").notNull().default("trial"),
 
+    // Task 2.1 additions: School Management's Contact Information, Address,
+    // and Logo Upload requirements. Placed on "school" (identity/profile
+    // data) rather than "school_settings" (operational preferences) -
+    // continuing the separation Task 1.6 already established between the
+    // two tables.
+    contactEmail: text("contact_email"),
+    contactPhone: text("contact_phone"),
+    addressLine1: text("address_line1"),
+    addressLine2: text("address_line2"),
+    city: text("city"),
+    state: text("state"),
+    postalCode: text("postal_code"),
+    country: text("country"),
+    // Not a Drizzle .references() call - file_reference (schema/integrity.ts)
+    // already references school.id (school_id column), so a reference back
+    // here would create the same circular-import problem documented for
+    // user_account.avatarFileId (schema/identity.ts) - the actual FK
+    // constraint is added via raw SQL in migrate.ts, identical pattern.
+    logoFileId: uuid("logo_file_id"),
+
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     createdBy: uuid("created_by"),
@@ -95,6 +115,16 @@ export const schoolSettings = pgTable("school_settings", {
   timezone: text("timezone").notNull().default("UTC"),
   locale: text("locale").notNull().default("en"),
   academicYearStartMonth: integer("academic_year_start_month").notNull().default(4),
+  // Task 2.1 additions. academicYearEndMonth defaults to 3 (March),
+  // completing the April-March academic year academicYearStartMonth's
+  // own default (4) already implied. currency/dateFormat default to
+  // India-oriented values consistent with the academic-year default and
+  // the platform's existing Hindi/English locale support
+  // (05_UI_UX_DESIGN_SYSTEM.md Section 39) - a School can change either
+  // via this same settings screen.
+  academicYearEndMonth: integer("academic_year_end_month").notNull().default(3),
+  currency: text("currency").notNull().default("INR"),
+  dateFormat: text("date_format").notNull().default("DD/MM/YYYY"),
 
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
