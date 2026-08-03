@@ -104,7 +104,15 @@ export const seedPlatformPermissions = async (
 export const seedActionLevelPermissions = async (
   db: PostgresJsDatabase<typeof schema>,
 ): Promise<void> => {
-  const resources = ["school", "branch", "user", "role", "academic_session", "class"] as const;
+  const resources = [
+    "school",
+    "branch",
+    "user",
+    "role",
+    "academic_session",
+    "class",
+    "section",
+  ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
   const values = resources.flatMap((resource) =>
@@ -192,6 +200,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "role");
     addFullCrud(roleId, "academic_session");
     addFullCrud(roleId, "class");
+    addFullCrud(roleId, "section");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -221,6 +230,16 @@ export const seedActionLevelRolePermissions = async (
     assignments.push({ roleId: branchHead.id, permissionId: classCreatePerm.id });
   if (classUpdatePerm)
     assignments.push({ roleId: branchHead.id, permissionId: classUpdatePerm.id });
+
+  const sectionReadPerm = permByKey.get("section:read");
+  const sectionCreatePerm = permByKey.get("section:create");
+  const sectionUpdatePerm = permByKey.get("section:update");
+  if (sectionReadPerm)
+    assignments.push({ roleId: branchHead.id, permissionId: sectionReadPerm.id });
+  if (sectionCreatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: sectionCreatePerm.id });
+  if (sectionUpdatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: sectionUpdatePerm.id });
 
   if (assignments.length > 0) {
     await db

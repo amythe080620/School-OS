@@ -256,6 +256,13 @@ async function runMigrations(): Promise<void> {
 
       GRANT SELECT ON class TO authenticated;
 
+      -- Task 2.5: section - same school_id-scoped tenant isolation pattern.
+      DROP POLICY IF EXISTS section_tenant_isolation ON section;
+      CREATE POLICY section_tenant_isolation ON section FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      GRANT SELECT ON section TO authenticated;
+
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural
       -- enough to express declaratively): "Only one Academic Session can

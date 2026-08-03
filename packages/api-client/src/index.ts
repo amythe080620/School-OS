@@ -58,3 +58,11 @@ export {
   type ClassListResponse,
   type ListClassesParams,
 } from "./class-client";
+export {
+  createSectionApiClient,
+  SectionApiClientError,
+  type SectionApiClient,
+  type SectionData,
+  type SectionListResponse,
+  type ListSectionsParams,
+} from "./section-client";
