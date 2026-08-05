@@ -61,7 +61,14 @@ export type AuthAuditAction =
   | "section_updated"
   | "section_status_changed"
   | "section_archived"
-  | "section_restored";
+  | "section_restored"
+  | "subject_created"
+  | "subject_updated"
+  | "subject_status_changed"
+  | "subject_archived"
+  | "subject_restored"
+  | "subject_availability_added"
+  | "subject_availability_removed";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

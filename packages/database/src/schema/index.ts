@@ -10,3 +10,4 @@ export * from "./user-preference";
 export * from "./academic-session";
 export * from "./class";
 export * from "./section";
+export * from "./subject";

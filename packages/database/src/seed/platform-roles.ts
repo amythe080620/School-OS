@@ -112,6 +112,7 @@ export const seedActionLevelPermissions = async (
     "academic_session",
     "class",
     "section",
+    "subject",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -201,6 +202,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "academic_session");
     addFullCrud(roleId, "class");
     addFullCrud(roleId, "section");
+    addFullCrud(roleId, "subject");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -240,6 +242,13 @@ export const seedActionLevelRolePermissions = async (
     assignments.push({ roleId: branchHead.id, permissionId: sectionCreatePerm.id });
   if (sectionUpdatePerm)
     assignments.push({ roleId: branchHead.id, permissionId: sectionUpdatePerm.id });
+
+  // Task 2.6: Subject is School-owned, not Branch-owned - Branch Head can
+  // view Subjects but does not manage the School-wide Subject catalog,
+  // unlike Class/Section which they DO manage within their own Branch.
+  const subjectReadPerm = permByKey.get("subject:read");
+  if (subjectReadPerm)
+    assignments.push({ roleId: branchHead.id, permissionId: subjectReadPerm.id });
 
   if (assignments.length > 0) {
     await db

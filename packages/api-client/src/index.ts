@@ -66,3 +66,12 @@ export {
   type SectionListResponse,
   type ListSectionsParams,
 } from "./section-client";
+export {
+  createSubjectApiClient,
+  SubjectApiClientError,
+  type SubjectApiClient,
+  type SubjectData,
+  type SubjectAvailabilityData,
+  type SubjectListResponse,
+  type ListSubjectsParams,
+} from "./subject-client";

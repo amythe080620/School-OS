@@ -263,6 +263,26 @@ async function runMigrations(): Promise<void> {
 
       GRANT SELECT ON section TO authenticated;
 
+      -- Task 2.6: subject - same school_id-scoped tenant isolation.
+      DROP POLICY IF EXISTS subject_tenant_isolation ON subject;
+      CREATE POLICY subject_tenant_isolation ON subject FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      -- subject_availability has no school_id of its own - visibility
+      -- follows its parent subject's, via subquery (same pattern already
+      -- used for permission_group_permission in Task 1.8).
+      DROP POLICY IF EXISTS subject_availability_tenant_isolation ON subject_availability;
+      CREATE POLICY subject_availability_tenant_isolation ON subject_availability FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM subject s
+            WHERE s.id = subject_availability.subject_id
+              AND (s.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      GRANT SELECT ON subject, subject_availability TO authenticated;
+
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural
       -- enough to express declaratively): "Only one Academic Session can
