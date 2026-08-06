@@ -75,3 +75,12 @@ export {
   type SubjectListResponse,
   type ListSubjectsParams,
 } from "./subject-client";
+export {
+  createTeacherApiClient,
+  TeacherApiClientError,
+  type TeacherApiClient,
+  type TeacherData,
+  type TeacherSubjectMappingData,
+  type TeacherListResponse,
+  type ListTeachersParams,
+} from "./teacher-client";
