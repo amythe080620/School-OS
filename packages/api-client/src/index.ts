@@ -84,3 +84,12 @@ export {
   type TeacherListResponse,
   type ListTeachersParams,
 } from "./teacher-client";
+export {
+  createStudentApiClient,
+  StudentApiClientError,
+  type StudentApiClient,
+  type StudentData,
+  type StudentDocumentData,
+  type StudentListResponse,
+  type ListStudentsParams,
+} from "./student-client";

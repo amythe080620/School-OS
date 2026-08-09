@@ -20,6 +20,7 @@ export {
   getStorageBucketName,
   checkStorageHealth,
   validateAvatarFile,
+  validateDocumentFile,
   uploadFile,
   type StorageHealthResult,
   type FileValidationError,

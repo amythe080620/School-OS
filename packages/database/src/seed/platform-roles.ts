@@ -114,6 +114,7 @@ export const seedActionLevelPermissions = async (
     "section",
     "subject",
     "teacher",
+    "student",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -205,6 +206,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "section");
     addFullCrud(roleId, "subject");
     addFullCrud(roleId, "teacher");
+    addFullCrud(roleId, "student");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -263,6 +265,18 @@ export const seedActionLevelRolePermissions = async (
     assignments.push({ roleId: branchHead.id, permissionId: teacherCreatePerm.id });
   if (teacherUpdatePerm)
     assignments.push({ roleId: branchHead.id, permissionId: teacherUpdatePerm.id });
+
+  // Task 2.8: "Branch Admin manages only Students in their Branch" -
+  // create/read/update (no delete), matching Teacher's grant pattern.
+  const studentReadPerm = permByKey.get("student:read");
+  const studentCreatePerm = permByKey.get("student:create");
+  const studentUpdatePerm = permByKey.get("student:update");
+  if (studentReadPerm)
+    assignments.push({ roleId: branchHead.id, permissionId: studentReadPerm.id });
+  if (studentCreatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: studentCreatePerm.id });
+  if (studentUpdatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: studentUpdatePerm.id });
 
   if (assignments.length > 0) {
     await db

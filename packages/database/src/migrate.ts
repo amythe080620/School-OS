@@ -238,6 +238,20 @@ async function runMigrations(): Promise<void> {
         ADD CONSTRAINT teacher_photo_file_id_file_reference_id_fk
         FOREIGN KEY (photo_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
 
+      -- Task 2.8: student.photo_file_id and student_document.file_reference_id
+      -- -> file_reference.id FKs, same circular-import workaround.
+      ALTER TABLE student
+        DROP CONSTRAINT IF EXISTS student_photo_file_id_file_reference_id_fk;
+      ALTER TABLE student
+        ADD CONSTRAINT student_photo_file_id_file_reference_id_fk
+        FOREIGN KEY (photo_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
+
+      ALTER TABLE student_document
+        DROP CONSTRAINT IF EXISTS student_document_file_reference_id_file_reference_id_fk;
+      ALTER TABLE student_document
+        ADD CONSTRAINT student_document_file_reference_id_file_reference_id_fk
+        FOREIGN KEY (file_reference_id) REFERENCES file_reference(id) ON DELETE CASCADE;
+
       -- user_preference: strictly own-row visibility, no School-wide
       -- visibility for any role (unlike every other table so far) -
       -- preferences are private to the individual, not a School-managed
@@ -310,6 +324,26 @@ async function runMigrations(): Promise<void> {
         );
 
       GRANT SELECT ON teacher, teacher_subject TO authenticated;
+
+      -- Task 2.8: student - same school_id-scoped tenant isolation.
+      DROP POLICY IF EXISTS student_tenant_isolation ON student;
+      CREATE POLICY student_tenant_isolation ON student FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      -- student_document has no school_id of its own - visibility follows
+      -- its parent student's, via subquery (same pattern as
+      -- teacher_subject/subject_availability).
+      DROP POLICY IF EXISTS student_document_tenant_isolation ON student_document;
+      CREATE POLICY student_document_tenant_isolation ON student_document FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM student st
+            WHERE st.id = student_document.student_id
+              AND (st.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      GRANT SELECT ON student, student_document TO authenticated;
 
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural

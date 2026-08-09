@@ -76,6 +76,43 @@ export async function checkStorageHealth(
 const ALLOWED_AVATAR_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
+/**
+ * Task 2.8: admission documents (birth certificates, ID scans, transfer
+ * certificates) are typically scanned images OR PDFs, unlike a profile
+ * photo - a wider allowed-type set and a larger size ceiling than
+ * validateAvatarFile below, added as a new function rather than
+ * modifying that one (which Tasks 1.9/2.1 already established for the
+ * photo/logo use case specifically).
+ */
+const ALLOWED_DOCUMENT_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+] as const;
+const MAX_DOCUMENT_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+
+export function validateDocumentFile(
+  mimeType: string,
+  sizeBytes: number,
+): FileValidationError | null {
+  if (
+    !ALLOWED_DOCUMENT_MIME_TYPES.includes(mimeType as (typeof ALLOWED_DOCUMENT_MIME_TYPES)[number])
+  ) {
+    return {
+      code: "INVALID_MIME_TYPE",
+      message: `File type "${mimeType}" is not allowed. Use JPEG, PNG, WebP, or PDF.`,
+    };
+  }
+  if (sizeBytes > MAX_DOCUMENT_SIZE_BYTES) {
+    return {
+      code: "FILE_TOO_LARGE",
+      message: `File exceeds the 10MB size limit.`,
+    };
+  }
+  return null;
+}
+
 export interface FileValidationError {
   code: "INVALID_MIME_TYPE" | "FILE_TOO_LARGE";
   message: string;
