@@ -17,10 +17,12 @@
     "lint": "npm run lint --workspaces --if-present",
     "prepare": "husky",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "dev": "npm run dev --workspace=@school-os/public-website"
+    "dev": "concurrently -n api,admin-portal -c blue,green \"npm run dev --workspace=@school-os/api -- -p 3200\" \"npm run dev --workspace=@school-os/admin-portal -- -p 3000\"",
+    "dev:public-website": "npm run dev --workspace=@school-os/public-website"
   },
   "license": "UNLICENSED",
   "devDependencies": {
+    "concurrently": "^9.1.2",
     "eslint": "9.39.5",
     "husky": "^9.1.7",
     "lint-staged": "^17.3.0",

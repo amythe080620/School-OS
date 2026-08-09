@@ -116,6 +116,7 @@ export const seedActionLevelPermissions = async (
     "teacher",
     "student",
     "parent",
+    "attendance",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -157,8 +158,9 @@ export const seedActionLevelRolePermissions = async (
   const schoolOwner = roleByName.get("school_owner");
   const schoolAdmin = roleByName.get("school_administrator");
   const branchHead = roleByName.get("branch_head");
+  const teacherRole = roleByName.get("teacher");
 
-  if (!superAdmin || !schoolOwner || !schoolAdmin || !branchHead) {
+  if (!superAdmin || !schoolOwner || !schoolAdmin || !branchHead || !teacherRole) {
     throw new Error(
       "seedActionLevelRolePermissions: expected roles missing - run seedPlatformRoles first.",
     );
@@ -209,6 +211,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "teacher");
     addFullCrud(roleId, "student");
     addFullCrud(roleId, "parent");
+    addFullCrud(roleId, "attendance");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -288,6 +291,22 @@ export const seedActionLevelRolePermissions = async (
   // view the Parent info relevant to their own Students.
   const parentReadPerm = permByKey.get("parent:read");
   if (parentReadPerm) assignments.push({ roleId: branchHead.id, permissionId: parentReadPerm.id });
+
+  // Phase 3, Task 3.1: Attendance - "Teachers can mark Attendance"
+  // (07_PHASE_DEVELOPMENT_PLAN.md Section 27.3's Output). Both Branch
+  // Head and Teacher get create/read/update (no delete) - scoped by
+  // user_account.branchId at the Service layer, the same mechanism
+  // already used for branch_head throughout Phase 2, since no
+  // Teacher-entity-to-User-account link exists yet (see this Service's
+  // own docblock for why).
+  const attendanceReadPerm = permByKey.get("attendance:read");
+  const attendanceCreatePerm = permByKey.get("attendance:create");
+  const attendanceUpdatePerm = permByKey.get("attendance:update");
+  for (const roleId of [branchHead.id, teacherRole.id]) {
+    if (attendanceReadPerm) assignments.push({ roleId, permissionId: attendanceReadPerm.id });
+    if (attendanceCreatePerm) assignments.push({ roleId, permissionId: attendanceCreatePerm.id });
+    if (attendanceUpdatePerm) assignments.push({ roleId, permissionId: attendanceUpdatePerm.id });
+  }
 
   if (assignments.length > 0) {
     await db

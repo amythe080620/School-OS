@@ -95,7 +95,11 @@ export type AuthAuditAction =
   | "user_invited"
   | "user_updated"
   | "user_activated"
-  | "user_deactivated";
+  | "user_deactivated"
+  | "attendance_marked"
+  | "attendance_record_updated"
+  | "attendance_session_archived"
+  | "attendance_session_restored";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

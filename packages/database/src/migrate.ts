@@ -389,6 +389,27 @@ async function runMigrations(): Promise<void> {
 
       GRANT SELECT ON parent, student_guardian_relationship TO authenticated;
 
+      -- Phase 3, Task 3.1: attendance_session - same school_id-scoped
+      -- tenant isolation as every prior module.
+      DROP POLICY IF EXISTS attendance_session_tenant_isolation ON attendance_session;
+      CREATE POLICY attendance_session_tenant_isolation ON attendance_session FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      -- attendance_record has no school_id of its own - visibility
+      -- follows its parent session's, via subquery (same pattern as
+      -- every other junction/child table so far).
+      DROP POLICY IF EXISTS attendance_record_tenant_isolation ON attendance_record;
+      CREATE POLICY attendance_record_tenant_isolation ON attendance_record FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM attendance_session s
+            WHERE s.id = attendance_record.attendance_session_id
+              AND (s.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      GRANT SELECT ON attendance_session, attendance_record TO authenticated;
+
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural
       -- enough to express declaratively): "Only one Academic Session can

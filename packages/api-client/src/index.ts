@@ -111,3 +111,14 @@ export {
   type UserListResponse,
   type ListUsersParams,
 } from "./user-client";
+export {
+  createAttendanceApiClient,
+  AttendanceApiClientError,
+  type AttendanceApiClient,
+  type AttendanceSessionData,
+  type AttendanceRecordData,
+  type AttendanceStudentHistoryEntry,
+  type AttendanceSessionListResponse,
+  type ListAttendanceSessionsParams,
+  type MarkAttendanceEntryInput,
+} from "./attendance-client";
