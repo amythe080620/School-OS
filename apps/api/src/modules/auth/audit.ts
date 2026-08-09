@@ -91,7 +91,11 @@ export type AuthAuditAction =
   | "parent_photo_updated"
   | "parent_archived"
   | "parent_restored"
-  | "parent_student_relationship_added";
+  | "parent_student_relationship_added"
+  | "user_invited"
+  | "user_updated"
+  | "user_activated"
+  | "user_deactivated";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

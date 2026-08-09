@@ -1,0 +1,128 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { createUserApiClient, type UserData, PermissionGuard } from "@school-os/api-client";
+import { getClientEnv } from "@school-os/config";
+import { DashboardLayout } from "@/components/layout/dashboard-layout";
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
+import { SearchBox } from "@/components/ui/search-box";
+import { Select } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+
+export default function UserListPage() {
+  const [client] = useState(() => createUserApiClient(getClientEnv().NEXT_PUBLIC_APP_URL));
+  const [items, setItems] = useState<UserData[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<"fullName" | "createdAt">("fullName");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const pageSize = 20;
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) setIsLoading(true);
+    });
+    client
+      .listUsers({ page, pageSize, search: search || undefined, sortBy, sortOrder })
+      .then((res) => {
+        if (cancelled) return;
+        setItems(res.items);
+        setTotal(res.total);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not load Users.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [client, page, search, sortBy, sortOrder]);
+
+  const columns: DataGridColumn<UserData>[] = [
+    {
+      key: "fullName",
+      header: "Name",
+      render: (row) => (
+        <Link href={`/users/${row.id}`} className="font-medium text-neutral-900 underline">
+          {row.fullName}
+        </Link>
+      ),
+    },
+    { key: "email", header: "Email", render: (row) => row.email },
+    {
+      key: "status",
+      header: "Status",
+      render: (row) => (
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs ${
+            row.isDeleted ? "bg-neutral-100 text-neutral-700" : "bg-green-100 text-green-800"
+          }`}
+        >
+          {row.isDeleted ? "Deactivated" : "Active"}
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <DashboardLayout>
+      <div className="mx-auto max-w-5xl space-y-6 p-4 py-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold text-neutral-900">Users</h1>
+          <PermissionGuard permission="user:create">
+            <Link href="/users/new">
+              <Button type="button" className="w-auto">
+                + Invite User
+              </Button>
+            </Link>
+          </PermissionGuard>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex-1">
+            <SearchBox placeholder="Search by name or email…" onSearch={setSearch} />
+          </div>
+          <Select
+            aria-label="Sort by"
+            value={`${sortBy}:${sortOrder}`}
+            onChange={(e) => {
+              const [by, order] = e.target.value.split(":") as [typeof sortBy, "asc" | "desc"];
+              setSortBy(by);
+              setSortOrder(order);
+            }}
+            className="sm:w-48"
+          >
+            <option value="fullName:asc">Name A–Z</option>
+            <option value="createdAt:desc">Recently added</option>
+          </Select>
+        </div>
+
+        {error ? (
+          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </p>
+        ) : (
+          <DataGrid
+            columns={columns}
+            rows={items}
+            rowKey={(row) => row.id}
+            isLoading={isLoading}
+            emptyTitle="No Users yet"
+            emptyMessage="Invite the first User to get started."
+            page={page}
+            totalPages={Math.max(1, Math.ceil(total / pageSize))}
+            onPageChange={setPage}
+          />
+        )}
+      </div>
+    </DashboardLayout>
+  );
+}

@@ -102,3 +102,12 @@ export {
   type ParentListResponse,
   type ListParentsParams,
 } from "./parent-client";
+export {
+  createUserApiClient,
+  UserApiClientError,
+  type UserApiClient,
+  type UserData,
+  type UserRoleData,
+  type UserListResponse,
+  type ListUsersParams,
+} from "./user-client";
