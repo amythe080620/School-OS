@@ -281,6 +281,13 @@ export async function getUserRoles(
 
 export async function getAssignableRoles(callerIsSuperAdmin: boolean, actorUserId: string) {
   const allRoles = await listAllRoles();
+  if (callerIsSuperAdmin) {
+    // Matches assignRoleToUser's actual enforcement below: the rank check
+    // is skipped entirely for a Super Admin caller, so every role
+    // (including super_admin itself) is genuinely assignable - the list
+    // must not hide an option the backend would actually allow.
+    return allRoles;
+  }
   const actorRank = await getActorRank(actorUserId, callerIsSuperAdmin);
   return allRoles.filter((r) => (ROLE_RANK[r.name] ?? Number.POSITIVE_INFINITY) > actorRank);
 }
