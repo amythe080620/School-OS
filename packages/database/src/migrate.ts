@@ -252,6 +252,23 @@ async function runMigrations(): Promise<void> {
         ADD CONSTRAINT student_document_file_reference_id_file_reference_id_fk
         FOREIGN KEY (file_reference_id) REFERENCES file_reference(id) ON DELETE CASCADE;
 
+      -- Task 2.9: parent.user_id -> user_account.id FK (the locked 1:1
+      -- User Account relationship's linkage slot - see schema/parent.ts's
+      -- docblock for why it's nullable and unpopulated for now), and
+      -- parent.photo_file_id -> file_reference.id, same circular-import
+      -- workaround as every prior module.
+      ALTER TABLE parent
+        DROP CONSTRAINT IF EXISTS parent_user_id_user_account_id_fk;
+      ALTER TABLE parent
+        ADD CONSTRAINT parent_user_id_user_account_id_fk
+        FOREIGN KEY (user_id) REFERENCES user_account(id) ON DELETE SET NULL;
+
+      ALTER TABLE parent
+        DROP CONSTRAINT IF EXISTS parent_photo_file_id_file_reference_id_fk;
+      ALTER TABLE parent
+        ADD CONSTRAINT parent_photo_file_id_file_reference_id_fk
+        FOREIGN KEY (photo_file_id) REFERENCES file_reference(id) ON DELETE SET NULL;
+
       -- user_preference: strictly own-row visibility, no School-wide
       -- visibility for any role (unlike every other table so far) -
       -- preferences are private to the individual, not a School-managed
@@ -344,6 +361,33 @@ async function runMigrations(): Promise<void> {
         );
 
       GRANT SELECT ON student, student_document TO authenticated;
+
+      -- Task 2.9: parent - same school_id-scoped tenant isolation.
+      DROP POLICY IF EXISTS parent_tenant_isolation ON parent;
+      CREATE POLICY parent_tenant_isolation ON parent FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      -- student_guardian_relationship has no school_id of its own -
+      -- visibility follows the parent's School, via subquery (same
+      -- pattern as every other junction table so far). Branch-level
+      -- scoping for Branch Head callers ("Parent records associated with
+      -- Students in their permitted Branch scope," Task 2.9) is enforced
+      -- at the Service layer via a join through student.branch_id, not
+      -- here - RLS's job throughout this schema has consistently been
+      -- School-level tenant isolation only, with finer-grained Branch
+      -- scoping left to the application layer (the same division of
+      -- responsibility already established for Subject/Teacher/Class).
+      DROP POLICY IF EXISTS student_guardian_relationship_tenant_isolation ON student_guardian_relationship;
+      CREATE POLICY student_guardian_relationship_tenant_isolation ON student_guardian_relationship FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM parent p
+            WHERE p.id = student_guardian_relationship.parent_id
+              AND (p.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      GRANT SELECT ON parent, student_guardian_relationship TO authenticated;
 
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural

@@ -115,6 +115,7 @@ export const seedActionLevelPermissions = async (
     "subject",
     "teacher",
     "student",
+    "parent",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -207,6 +208,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "subject");
     addFullCrud(roleId, "teacher");
     addFullCrud(roleId, "student");
+    addFullCrud(roleId, "parent");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -277,6 +279,15 @@ export const seedActionLevelRolePermissions = async (
     assignments.push({ roleId: branchHead.id, permissionId: studentCreatePerm.id });
   if (studentUpdatePerm)
     assignments.push({ roleId: branchHead.id, permissionId: studentUpdatePerm.id });
+
+  // Task 2.9: "Branch-level users can only access Parent records
+  // associated with Students in their permitted Branch scope" - read-only,
+  // unlike Student/Class/Section's create/update grant: a Parent may span
+  // multiple Branches via sibling relationships, so unilateral Parent
+  // record management stays School-level, while Branch Head can still
+  // view the Parent info relevant to their own Students.
+  const parentReadPerm = permByKey.get("parent:read");
+  if (parentReadPerm) assignments.push({ roleId: branchHead.id, permissionId: parentReadPerm.id });
 
   if (assignments.length > 0) {
     await db

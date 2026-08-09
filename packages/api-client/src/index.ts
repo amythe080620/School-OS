@@ -93,3 +93,12 @@ export {
   type StudentListResponse,
   type ListStudentsParams,
 } from "./student-client";
+export {
+  createParentApiClient,
+  ParentApiClientError,
+  type ParentApiClient,
+  type ParentData,
+  type StudentGuardianRelationshipData,
+  type ParentListResponse,
+  type ListParentsParams,
+} from "./parent-client";

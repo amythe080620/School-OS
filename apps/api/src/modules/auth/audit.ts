@@ -84,7 +84,14 @@ export type AuthAuditAction =
   | "student_archived"
   | "student_restored"
   | "student_document_added"
-  | "student_document_removed";
+  | "student_document_removed"
+  | "parent_created"
+  | "parent_updated"
+  | "parent_status_changed"
+  | "parent_photo_updated"
+  | "parent_archived"
+  | "parent_restored"
+  | "parent_student_relationship_added";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

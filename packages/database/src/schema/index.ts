@@ -13,3 +13,4 @@ export * from "./section";
 export * from "./subject";
 export * from "./teacher";
 export * from "./student";
+export * from "./parent";
