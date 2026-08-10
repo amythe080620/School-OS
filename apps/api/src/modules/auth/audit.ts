@@ -99,7 +99,17 @@ export type AuthAuditAction =
   | "attendance_marked"
   | "attendance_record_updated"
   | "attendance_session_archived"
-  | "attendance_session_restored";
+  | "attendance_session_restored"
+  | "exam_created"
+  | "exam_updated"
+  | "exam_archived"
+  | "exam_restored"
+  | "exam_results_recorded"
+  | "homework_assigned"
+  | "homework_updated"
+  | "homework_archived"
+  | "homework_restored"
+  | "homework_submission_updated";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

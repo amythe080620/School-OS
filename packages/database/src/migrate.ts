@@ -410,6 +410,40 @@ async function runMigrations(): Promise<void> {
 
       GRANT SELECT ON attendance_session, attendance_record TO authenticated;
 
+      -- Phase 3, Task 3.2: exam - same school_id-scoped tenant isolation.
+      DROP POLICY IF EXISTS exam_tenant_isolation ON exam;
+      CREATE POLICY exam_tenant_isolation ON exam FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS exam_result_tenant_isolation ON exam_result;
+      CREATE POLICY exam_result_tenant_isolation ON exam_result FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM exam e
+            WHERE e.id = exam_result.exam_id
+              AND (e.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      GRANT SELECT ON exam, exam_result TO authenticated;
+
+      -- homework - same pattern.
+      DROP POLICY IF EXISTS homework_tenant_isolation ON homework;
+      CREATE POLICY homework_tenant_isolation ON homework FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS homework_submission_tenant_isolation ON homework_submission;
+      CREATE POLICY homework_submission_tenant_isolation ON homework_submission FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM homework h
+            WHERE h.id = homework_submission.homework_id
+              AND (h.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      GRANT SELECT ON homework, homework_submission TO authenticated;
+
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural
       -- enough to express declaratively): "Only one Academic Session can

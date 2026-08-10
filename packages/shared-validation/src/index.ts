@@ -10,3 +10,4 @@ export * from "./student";
 export * from "./parent";
 export * from "./user";
 export * from "./attendance";
+export * from "./assessment";

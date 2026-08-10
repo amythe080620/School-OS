@@ -122,3 +122,23 @@ export {
   type ListAttendanceSessionsParams,
   type MarkAttendanceEntryInput,
 } from "./attendance-client";
+export {
+  createExamApiClient,
+  ExamApiClientError,
+  type ExamApiClient,
+  type ExamData,
+  type ExamResultData,
+  type StudentExamResultEntry,
+  type ExamListResponse,
+  type ListExamsParams,
+} from "./exam-client";
+export {
+  createHomeworkApiClient,
+  HomeworkApiClientError,
+  type HomeworkApiClient,
+  type HomeworkData,
+  type HomeworkSubmissionData,
+  type StudentHomeworkSubmissionEntry,
+  type HomeworkListResponse,
+  type ListHomeworkParams,
+} from "./homework-client";

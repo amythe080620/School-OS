@@ -117,6 +117,8 @@ export const seedActionLevelPermissions = async (
     "student",
     "parent",
     "attendance",
+    "exam",
+    "homework",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -212,6 +214,8 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "student");
     addFullCrud(roleId, "parent");
     addFullCrud(roleId, "attendance");
+    addFullCrud(roleId, "exam");
+    addFullCrud(roleId, "homework");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -306,6 +310,23 @@ export const seedActionLevelRolePermissions = async (
     if (attendanceReadPerm) assignments.push({ roleId, permissionId: attendanceReadPerm.id });
     if (attendanceCreatePerm) assignments.push({ roleId, permissionId: attendanceCreatePerm.id });
     if (attendanceUpdatePerm) assignments.push({ roleId, permissionId: attendanceUpdatePerm.id });
+  }
+
+  // Phase 3, Task 3.2: Exam and Homework - same Branch/Teacher scoping
+  // rationale as Attendance above.
+  const examReadPerm = permByKey.get("exam:read");
+  const examCreatePerm = permByKey.get("exam:create");
+  const examUpdatePerm = permByKey.get("exam:update");
+  const homeworkReadPerm = permByKey.get("homework:read");
+  const homeworkCreatePerm = permByKey.get("homework:create");
+  const homeworkUpdatePerm = permByKey.get("homework:update");
+  for (const roleId of [branchHead.id, teacherRole.id]) {
+    if (examReadPerm) assignments.push({ roleId, permissionId: examReadPerm.id });
+    if (examCreatePerm) assignments.push({ roleId, permissionId: examCreatePerm.id });
+    if (examUpdatePerm) assignments.push({ roleId, permissionId: examUpdatePerm.id });
+    if (homeworkReadPerm) assignments.push({ roleId, permissionId: homeworkReadPerm.id });
+    if (homeworkCreatePerm) assignments.push({ roleId, permissionId: homeworkCreatePerm.id });
+    if (homeworkUpdatePerm) assignments.push({ roleId, permissionId: homeworkUpdatePerm.id });
   }
 
   if (assignments.length > 0) {
