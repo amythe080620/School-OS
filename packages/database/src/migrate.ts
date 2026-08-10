@@ -479,6 +479,46 @@ async function runMigrations(): Promise<void> {
 
       GRANT SELECT ON announcement, notification_event, notification_delivery_record TO authenticated;
 
+      -- Phase 5: fee_structure, fee_assignment, invoice, payment - same
+      -- School-scoped tenant isolation as every prior module.
+      DROP POLICY IF EXISTS fee_structure_tenant_isolation ON fee_structure;
+      CREATE POLICY fee_structure_tenant_isolation ON fee_structure FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS fee_structure_item_tenant_isolation ON fee_structure_item;
+      CREATE POLICY fee_structure_item_tenant_isolation ON fee_structure_item FOR SELECT
+        USING (
+          EXISTS (
+            SELECT 1 FROM fee_structure fs
+            WHERE fs.id = fee_structure_item.fee_structure_id
+              AND (fs.school_id = current_user_school_id() OR current_user_is_super_admin())
+          )
+        );
+
+      DROP POLICY IF EXISTS fee_assignment_tenant_isolation ON fee_assignment;
+      CREATE POLICY fee_assignment_tenant_isolation ON fee_assignment FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS invoice_tenant_isolation ON invoice;
+      CREATE POLICY invoice_tenant_isolation ON invoice FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS payment_tenant_isolation ON payment;
+      CREATE POLICY payment_tenant_isolation ON payment FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      GRANT SELECT ON fee_structure, fee_structure_item, fee_assignment, invoice, payment TO authenticated;
+
+      -- Payment idempotency (Section 20, cited in this phase's
+      -- Acceptance Criteria): a retried request carrying the same key
+      -- must never create a second Payment. Partial index (WHERE key IS
+      -- NOT NULL) so callers who omit a key never collide with each
+      -- other - only actual key reuse within the same School is blocked.
+      DROP INDEX IF EXISTS payment_school_idempotency_key_unique;
+      CREATE UNIQUE INDEX payment_school_idempotency_key_unique
+        ON payment (school_id, idempotency_key)
+        WHERE idempotency_key IS NOT NULL;
+
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural
       -- enough to express declaratively): "Only one Academic Session can

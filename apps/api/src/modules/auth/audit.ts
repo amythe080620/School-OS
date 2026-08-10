@@ -113,7 +113,16 @@ export type AuthAuditAction =
   | "announcement_created"
   | "announcement_updated"
   | "announcement_archived"
-  | "announcement_restored";
+  | "announcement_restored"
+  | "fee_structure_created"
+  | "fee_structure_updated"
+  | "fee_structure_archived"
+  | "fee_structure_restored"
+  | "fee_assigned"
+  | "invoice_created"
+  | "invoice_archived"
+  | "invoice_restored"
+  | "payment_recorded";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

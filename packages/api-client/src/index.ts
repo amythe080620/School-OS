@@ -158,3 +158,16 @@ export {
   type NotificationDeliveryData,
   type NotificationListResponse,
 } from "./notification-client";
+export {
+  createFinanceApiClient,
+  FinanceApiClientError,
+  type FinanceApiClient,
+  type FeeStructureData,
+  type FeeStructureItemData,
+  type FeeAssignmentData,
+  type InvoiceData,
+  type PaymentData,
+  type FeeStructureListResponse,
+  type InvoiceListResponse,
+  type PaymentListResponse,
+} from "./finance-client";

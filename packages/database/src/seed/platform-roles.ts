@@ -120,6 +120,8 @@ export const seedActionLevelPermissions = async (
     "exam",
     "homework",
     "announcement",
+    "fee",
+    "payment",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -218,6 +220,8 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "exam");
     addFullCrud(roleId, "homework");
     addFullCrud(roleId, "announcement");
+    addFullCrud(roleId, "fee");
+    addFullCrud(roleId, "payment");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -348,6 +352,24 @@ export const seedActionLevelRolePermissions = async (
     assignments.push({ roleId: branchHead.id, permissionId: announcementUpdatePerm.id });
   if (announcementReadPerm)
     assignments.push({ roleId: teacherRole.id, permissionId: announcementReadPerm.id });
+
+  // Phase 5: Fee & Finance - Branch Head gets fee:read only (Fee
+  // Structure/Assignment definition is a School-level financial policy
+  // decision, unlike Attendance/Exam/Homework where Branch Head is the
+  // primary actor) plus payment:read+create (collecting a Fee payment
+  // at the Branch desk is realistic day-to-day work). No payment:update
+  // or payment:delete grant to ANY non-Super-Admin role beyond the
+  // school_owner/school_administrator addFullCrud above is meaningful
+  // in practice - Payment has no update/delete route at all (row-level
+  // history: immutable once created, see schema/finance.ts's docblock).
+  const feeReadPerm = permByKey.get("fee:read");
+  const paymentReadPerm = permByKey.get("payment:read");
+  const paymentCreatePerm = permByKey.get("payment:create");
+  if (feeReadPerm) assignments.push({ roleId: branchHead.id, permissionId: feeReadPerm.id });
+  if (paymentReadPerm)
+    assignments.push({ roleId: branchHead.id, permissionId: paymentReadPerm.id });
+  if (paymentCreatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: paymentCreatePerm.id });
 
   if (assignments.length > 0) {
     await db

@@ -17,3 +17,4 @@ export * from "./parent";
 export * from "./attendance";
 export * from "./assessment";
 export * from "./communication";
+export * from "./finance";
