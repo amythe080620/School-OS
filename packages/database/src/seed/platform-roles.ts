@@ -119,6 +119,7 @@ export const seedActionLevelPermissions = async (
     "attendance",
     "exam",
     "homework",
+    "announcement",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -216,6 +217,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "attendance");
     addFullCrud(roleId, "exam");
     addFullCrud(roleId, "homework");
+    addFullCrud(roleId, "announcement");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -328,6 +330,24 @@ export const seedActionLevelRolePermissions = async (
     if (homeworkCreatePerm) assignments.push({ roleId, permissionId: homeworkCreatePerm.id });
     if (homeworkUpdatePerm) assignments.push({ roleId, permissionId: homeworkUpdatePerm.id });
   }
+
+  // Phase 4: Announcement - locked Acceptance Criteria says "School/Branch
+  // roles can post Announcements to correctly scoped audiences" - Branch
+  // Head gets create/read/update (no delete, matching Exam/Homework's
+  // pattern). Teacher gets read-only - they're the audience for most
+  // Announcements, not typically an author, unlike Attendance/Exam/
+  // Homework where Teacher is the primary actor.
+  const announcementReadPerm = permByKey.get("announcement:read");
+  const announcementCreatePerm = permByKey.get("announcement:create");
+  const announcementUpdatePerm = permByKey.get("announcement:update");
+  if (announcementReadPerm)
+    assignments.push({ roleId: branchHead.id, permissionId: announcementReadPerm.id });
+  if (announcementCreatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: announcementCreatePerm.id });
+  if (announcementUpdatePerm)
+    assignments.push({ roleId: branchHead.id, permissionId: announcementUpdatePerm.id });
+  if (announcementReadPerm)
+    assignments.push({ roleId: teacherRole.id, permissionId: announcementReadPerm.id });
 
   if (assignments.length > 0) {
     await db

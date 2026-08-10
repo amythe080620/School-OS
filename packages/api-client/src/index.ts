@@ -142,3 +142,19 @@ export {
   type HomeworkListResponse,
   type ListHomeworkParams,
 } from "./homework-client";
+export {
+  createAnnouncementApiClient,
+  AnnouncementApiClientError,
+  type AnnouncementApiClient,
+  type AnnouncementData,
+  type AnnouncementListResponse,
+  type ListAnnouncementsParams,
+} from "./announcement-client";
+export {
+  createNotificationApiClient,
+  NotificationApiClientError,
+  type NotificationApiClient,
+  type NotificationEventData,
+  type NotificationDeliveryData,
+  type NotificationListResponse,
+} from "./notification-client";

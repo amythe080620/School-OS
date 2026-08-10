@@ -109,7 +109,11 @@ export type AuthAuditAction =
   | "homework_updated"
   | "homework_archived"
   | "homework_restored"
-  | "homework_submission_updated";
+  | "homework_submission_updated"
+  | "announcement_created"
+  | "announcement_updated"
+  | "announcement_archived"
+  | "announcement_restored";
 
 export async function recordAuthAuditEntry(params: {
   action: AuthAuditAction;

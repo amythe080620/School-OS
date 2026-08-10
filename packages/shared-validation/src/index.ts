@@ -11,3 +11,4 @@ export * from "./parent";
 export * from "./user";
 export * from "./attendance";
 export * from "./assessment";
+export * from "./communication";

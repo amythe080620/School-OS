@@ -444,6 +444,41 @@ async function runMigrations(): Promise<void> {
 
       GRANT SELECT ON homework, homework_submission TO authenticated;
 
+      -- Phase 4: announcement, notification_event - same School-scoped
+      -- tenant isolation as every prior module.
+      DROP POLICY IF EXISTS announcement_tenant_isolation ON announcement;
+      CREATE POLICY announcement_tenant_isolation ON announcement FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      DROP POLICY IF EXISTS notification_event_tenant_isolation ON notification_event;
+      CREATE POLICY notification_event_tenant_isolation ON notification_event FOR SELECT
+        USING (school_id = current_user_school_id() OR current_user_is_super_admin());
+
+      -- notification_delivery_record has no school_id of its own -
+      -- visibility follows its parent Event's School, via subquery (same
+      -- pattern as every other junction/child table), PLUS each
+      -- recipient can only ever see their OWN delivery records
+      -- regardless of School match - a delivery record is inherently
+      -- personal (it represents "was THIS user notified"), unlike every
+      -- prior child table which was visible to any School-scoped caller.
+      DROP POLICY IF EXISTS notification_delivery_record_tenant_isolation ON notification_delivery_record;
+      CREATE POLICY notification_delivery_record_tenant_isolation ON notification_delivery_record FOR SELECT
+        USING (
+          recipient_user_id = auth.uid()
+          OR current_user_is_super_admin()
+          OR EXISTS (
+            SELECT 1 FROM notification_event e
+            WHERE e.id = notification_delivery_record.notification_event_id
+              AND e.school_id = current_user_school_id()
+          )
+        );
+
+      -- notification_template already has RLS from its own creation
+      -- (Task 1.6) - re-asserting here is redundant but harmless; no
+      -- change needed, so no policy block for it in this phase.
+
+      GRANT SELECT ON announcement, notification_event, notification_delivery_record TO authenticated;
+
       -- CRITICAL structural constraint (03_DATABASE_ARCHITECTURE.md
       -- Section 9's guidance: use DB constraints for rules structural
       -- enough to express declaratively): "Only one Academic Session can

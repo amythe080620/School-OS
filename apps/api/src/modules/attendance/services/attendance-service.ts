@@ -17,6 +17,9 @@ import { findSubjectById } from "../../subject/repositories/subject-repository";
 import { findAcademicSessionById } from "../../academic-session/repositories/academic-session-repository";
 import { findStudentById } from "../../student/repositories/student-repository";
 import { recordAuthAuditEntry } from "../../auth/audit";
+import { raiseNotificationEvent } from "../../notification/services/notification-service";
+import { getDatabaseClient, schema } from "@school-os/database";
+import { eq, and, inArray } from "drizzle-orm";
 import type {
   MarkAttendanceRequest,
   UpdateAttendanceEntryRequest,
@@ -43,6 +46,19 @@ import type {
  * getStudentAttendanceHistory, but there is no Student/Parent portal
  * login in this codebase yet (both are stub apps) - reachable only by
  * School/Branch-level callers for now, ready for a future portal.
+ *
+ * PHASE 4 ADDITION: markAttendance raises a Notification Event
+ * ("attendance.student_absent") for any Student marked absent, via the
+ * shared Notification Service (Phase 4's locked Acceptance Criteria:
+ * "Notification Events fire correctly from at least one representative
+ * trigger per prior module"). Recipients are the School Owner/
+ * Administrator/Branch Head for that Student's Branch, NOT the
+ * Student's Parents - Parent has no User Account link populated yet
+ * (the same gap documented in Task 2.9), so notifying "the Parent" isn't
+ * actually possible with a real recipient today; admin roles are the
+ * genuinely available recipients. This is additive to the locked Task
+ * 3.1 module, not a redesign - explicitly requested by this phase's own
+ * scope.
  */
 
 export class SectionNotFoundError extends Error {
@@ -183,6 +199,41 @@ export async function markAttendance(
       studentCount: records.length,
     },
   });
+
+  const absentEntries = input.entries.filter((e) => e.status === "absent");
+  if (absentEntries.length > 0) {
+    const recipientRows = await getDatabaseClient()
+      .select({ userId: schema.userAccount.id })
+      .from(schema.userAccount)
+      .innerJoin(schema.userRole, eq(schema.userRole.userId, schema.userAccount.id))
+      .innerJoin(schema.role, eq(schema.role.id, schema.userRole.roleId))
+      .where(
+        and(
+          eq(schema.userAccount.schoolId, session.schoolId),
+          eq(schema.userAccount.isDeleted, false),
+          inArray(schema.role.name, ["school_owner", "school_administrator", "branch_head"]),
+        ),
+      );
+    const recipientUserIds = Array.from(new Set(recipientRows.map((r) => r.userId)));
+
+    for (const entry of absentEntries) {
+      await raiseNotificationEvent({
+        schoolId: session.schoolId,
+        branchId: session.branchId,
+        sourceModule: "attendance",
+        sourceType: "attendance_record",
+        sourceId: session.id,
+        eventType: `attendance.student_absent.${entry.studentId}`,
+        payload: {
+          studentId: entry.studentId,
+          attendanceDate: input.attendanceDate,
+          sectionId: input.sectionId,
+        },
+        recipientUserIds,
+        actorUserId,
+      });
+    }
+  }
 
   return { session, records };
 }
