@@ -12,7 +12,7 @@ This guide does not redesign anything. It documents what already exists and how 
 ## 1. Architecture Overview
 
 - **Frontend/Backend:** Single Next.js 16 monorepo. `apps/api` is the only backend (DEC-004 — no other app has Route Handlers). `apps/admin-portal` is the primary MVP-facing app; `apps/teacher-portal`, `apps/parent-portal`, `apps/student-portal` are stubs (not built — Phase 2 built only the admin-facing modules, per the School Admin/Branch Head/Super Admin access model).
-- **Database:** Single shared PostgreSQL instance via Supabase, Drizzle ORM (DEC-006) for schema/migrations, Row Level Security enabled on every table (30/30 tables, verified).
+- **Database:** Single shared PostgreSQL instance via Supabase, Drizzle ORM (DEC-006) for schema/migrations, Row Level Security enabled on every table (46/46 tables, verified in Phase 8's final gate — was 30/30 at MVP/Phase 2, grew as Phases 3-6 added tables).
 - **Auth:** Supabase Auth exclusively (DEC-005). No parallel authentication system exists anywhere in the codebase — verified explicitly in Task 2.10.
 - **Storage:** Supabase Storage, used for profile photos (School/Branch logos, Teacher/Student/Parent photos) and Student admission documents.
 - **Multi-tenancy:** School is the tenant boundary. Branch is a sub-tenant scope within a School. RLS enforces School-level isolation at the database layer on every table; Branch-level scoping (where applicable — Class, Section, Teacher, Student) is enforced at the application Service layer, by design (documented in each module).
@@ -77,7 +77,7 @@ export SUPABASE_SERVICE_ROLE_KEY="<service role key>"
 npx tsx src/migrate.ts
 ```
 
-This is **idempotent** — safe to re-run. Verified in this MVP audit: a completely fresh database migrated cleanly to 30 tables with RLS enabled on all 30, and re-running against an already-migrated database produces no errors.
+This is **idempotent** — safe to re-run. Verified in Phase 8's final gate: a completely fresh database migrated cleanly to 46 tables with RLS enabled on all 46, and re-running against an already-migrated database produces no errors.
 
 **Never** apply migrations by hand against Production outside this runner (per the locked `08_DEPLOYMENT_GUIDE.md` Section 4 — no direct out-of-band database changes).
 
@@ -141,7 +141,7 @@ npm run start --workspace=@school-os/admin-portal
 
 All scenarios below were run against a real, freshly-migrated PostgreSQL database through the actual Service layer code (not mocked), per Task 2.10's MVP smoke test requirements. Full results are in the accompanying report. Summary:
 
-- **Fresh install:** clean database → migrate → seed → 30 tables, 30/30 with RLS enabled, 8 roles seeded correctly. Confirmed idempotent on re-run.
+- **Fresh install:** clean database → migrate → seed → 46 tables, 46/46 with RLS enabled, 8 roles seeded correctly (Phase 8 final gate). Confirmed idempotent on re-run.
 - **Super Admin:** create School → Branch → Academic Session → Class → Section → Subject → Teacher → Student (full admission chain, auto-generated admission number) → Parent (linked to Student) — all 9 steps passed.
 - **Role assignment:** Super Admin can assign any of the 8 roles (bug found and fixed during this audit — see Known Issues). School Admin correctly blocked from privilege escalation (assigning a higher-ranked role) and from self-elevation (modifying their own roles).
 - **School Admin:** login/tenant-context resolution correct; sees data across their own School's Branches; **cannot** access a different School (verified via both the Service layer and raw RLS).

@@ -67,13 +67,13 @@ npx tsx src/seed/index.ts
 
 Both are idempotent (verified via repeated runs in every phase's testing, and re-confirmed in Phase 8 via a from-zero clean-database run: 46 tables, 46/46 RLS, 8 roles / 76 permissions / 196 grants, every time). Migration must be run from a **direct** (non-pooled) Postgres connection; the app itself uses the pooled connection.
 
-## 10. Backup / Restore
+## 10. Backup / Restore — PITR NOT YET ENABLED (no production Supabase project exists yet)
 
-Use Supabase's built-in Point-in-Time Recovery (PITR) — enable it on the production project before go-live. No custom backup tooling exists in this codebase; none is needed given Supabase's managed backup capability. Restore procedure is Supabase's standard PITR restore flow (Supabase Dashboard → Database → Backups).
+Use Supabase's built-in Point-in-Time Recovery (PITR) — this **must be explicitly enabled** on the production project before go-live; it is not on by default and is not currently configured anywhere, since no production Supabase project has been created yet. No custom backup tooling exists in this codebase; none is needed given Supabase's managed backup capability, but PITR does not enable itself. Restore procedure is Supabase's standard PITR restore flow (Supabase Dashboard → Database → Backups).
 
-## 11. Monitoring
+## 11. Monitoring — PRODUCTION PREREQUISITE, DEC-019 UNRESOLVED
 
-`LOG_LEVEL`-based console logging is the only observability signal currently wired (server-side `console.error` on every unexpected failure, never client-exposed — verified in Phase 7 that no sensitive data appears in any log statement). **No external monitoring/alerting vendor is integrated yet** (Decision Log DEC-019, still open) — this should be resolved before relying on this deployment for incident response at scale.
+`LOG_LEVEL`-based console logging is the only observability signal currently wired (server-side `console.error` on every unexpected failure, never client-exposed — verified in Phase 7 that no sensitive data appears in any log statement). **No external monitoring/alerting vendor is integrated, and none should be added without an approved Decision Log entry** (DEC-019 is still OPEN — no vendor has been selected or approved). This is a **required production prerequisite, not a nice-to-have**: without it, a production incident has no automated detection or alerting path — someone would need to be actively watching console output. Resolve DEC-019 (select and approve a vendor) before this deployment is relied on for real incident response.
 
 ## 12. Rollback
 
