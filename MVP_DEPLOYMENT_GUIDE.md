@@ -166,16 +166,30 @@ Consistent with the locked `08_DEPLOYMENT_GUIDE.md` Section 4's promotion-path d
 
 ## 11. Known Issues (MVP)
 
-**Fixed during this audit (not shipped as a known issue):**
+**Fixed during Phase 7 hardening (not shipped as known issues):**
 
+- **[SECURITY, MEDIUM-HIGH] File upload content spoofing:** `validateAvatarFile` (shared by all 6 upload paths — avatar, School/Branch logo, Student/Teacher/Parent photo) validated file type using only the client-supplied `Content-Type` header, never the actual file bytes. Fixed with magic-byte content inspection for JPEG/PNG/WebP; a file whose declared type doesn't match its real content is now rejected. Verified against both spoofed files and genuine images of all 3 formats.
+- **[PERFORMANCE, LOW-MEDIUM] N+1 queries in batch validation:** `markAttendance` and `recordExamResults` validated each Student in a submitted batch with one query per entry. Fixed with a bulk `findStudentsByIds` fetch (one query per batch instead of one per entry). Bounded impact (a class-section roster, never unbounded), but a genuine, verified fix.
 - `getAssignableRoles` incorrectly excluded `super_admin` from the roles a Super Admin could assign, even though the enforcement layer (`assignRoleToUser`) already permitted it. Fixed — the assignable-roles list and the actual enforcement now agree for Super Admin callers.
+
+**Verified during Phase 7 hardening (no issue found, tested directly):**
+
+- RLS enforces tenant isolation at the database layer independent of application code — confirmed via raw SQL with `SET ROLE authenticated` + `request.jwt.claim.sub`, not just through the Service layer.
+- Payment immutability (no update/delete route exists) confirmed by direct route-directory inspection.
+- Zero orphan records across every checked FK relationship (attendance, exam, payment, invoice, homework, notification).
+- Cross-tenant IDOR, branch-scope-widening, privilege self-escalation, and outstanding-balance-exceeding payment attempts all correctly rejected under real (non-mocked) conditions.
+- API responses use one consistent success/error envelope everywhere except the email-verification callback (a legitimate exception — it's reached by an email link, not `fetch()`, and correctly redirects instead of returning JSON).
+- No sensitive data (passwords, tokens, secrets) found in any log statement.
+- Full migration-from-zero (`DROP DATABASE` → `CREATE DATABASE` → migrate → seed) succeeds cleanly with no manual intervention.
 
 **Remaining, non-blocking:**
 
 - **Student Document / Parent-Student Relationship removal:** by design, there is no "remove" endpoint for a Parent-Student relationship (history is preserved per Task 2.9's business rule) or for a Student Document (Task 2.8 built list+add only). If a relationship or document is genuinely entered in error, it currently requires direct database correction. Not blocking for MVP launch; a soft-delete-based removal flow is a reasonable follow-up.
 - **No self-serve Super Admin bootstrap:** the very first Super Admin must be created via one manual SQL insert (Section 6) — there is no UI path to create the first platform administrator, since every other admin action requires an existing Super Admin/School Admin to act. Documented, not a bug.
-- **Portal apps are stubs:** `teacher-portal`, `parent-portal`, `student-portal` exist as scaffolding only. This is expected — Phase 2 built only the admin-facing (School Admin/Branch Head/Super Admin) side of each module, consistent with every task's explicit scope.
+- **Portal apps are stubs:** `teacher-portal`, `parent-portal`, `student-portal` exist as scaffolding only. This is expected — every business module built only the admin-facing (School Admin/Branch Head/Super Admin) side, consistent with each task's explicit scope.
 - **Monitoring vendor not selected (DEC-019, still OPEN):** `LOG_LEVEL`-based console logging is the only observability signal currently wired. Acceptable for MVP; a vendor decision is needed before meaningful production incident response tooling exists.
+- **No malicious-content scanning on uploads:** `09_SECURITY_GUIDE.md` calls for every uploaded file to be scanned for known malicious content before being made retrievable. Content-type spoofing is now blocked (see above), but no antivirus/malware-scanning integration exists. No such scanning infrastructure exists in this codebase or its dependencies; adding one is a genuine new-infrastructure decision, not a Phase 7 hardening fix, and should go through the Decision Log before Production Release.
+- **No read-replica / background-job-queue infrastructure:** documented in Phases 4 and 6 as deliberate MVP simplifications (synchronous notification dispatch, primary-DB reporting aggregation). Real load testing under genuine multi-tenant/multi-School concurrent usage has not been performed in this environment (no realistic multi-tenant load-generation tooling exists in this sandbox) — bundle size and query-shape checks were performed instead, and no N+1 or unbounded-query patterns were found beyond the one fixed above.
 
 ---
 
