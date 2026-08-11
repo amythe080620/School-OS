@@ -6,18 +6,23 @@ import { usePathname } from "next/navigation";
 import { useHasPermission } from "@school-os/api-client";
 
 /**
- * Desktop Sidebar (Task 1.10). Hidden below the Expanded tier
- * (05_UI_UX_DESIGN_SYSTEM.md Section 3) - Bottom Navigation
- * (navigation/mobile-bottom-nav.tsx) is the primary navigation mechanism
- * at Compact tier instead, per Section 20's fixed principle.
+ * Desktop Sidebar (Task 1.10, nav items extended post-Phase-6). Hidden
+ * below the Expanded tier (05_UI_UX_DESIGN_SYSTEM.md Section 3) - Bottom
+ * Navigation (navigation/mobile-bottom-nav.tsx) is the primary
+ * navigation mechanism at Compact tier instead, per Section 20's fixed
+ * principle.
  *
- * Menu items are intentionally minimal (Account-family routes only) -
- * Task 1.10 explicitly excludes School/Student/Teacher/Fee/Attendance
- * navigation, since those modules don't exist yet. Role-based filtering
- * (Task 1.10's "Role-based Menu") uses useHasPermission (Task 1.8)
- * directly here rather than DynamicMenu (packages/api-client) - the
- * Sidebar's nested/collapsible structure doesn't fit DynamicMenu's flat
- * list shape, so this is a sibling implementation of the same
+ * Menu items originally covered Account-family routes only (accurate at
+ * Task 1.10, before any business module existed) but were never updated
+ * as Phases 2-6 built School/Branch/Session/Class/Section/Subject/
+ * Teacher/Student/Parent/User/Attendance/Exam/Homework/Announcement/
+ * Notification/Finance/Reporting - every one of those pages existed and
+ * worked, but had no navigation entry pointing to it. Fixed post-Phase-8
+ * to link every genuinely built top-level list page. Role-based
+ * filtering (Task 1.10's "Role-based Menu") uses useHasPermission
+ * (Task 1.8) directly here rather than DynamicMenu (packages/api-client)
+ * - the Sidebar's nested/collapsible structure doesn't fit DynamicMenu's
+ * flat list shape, so this is a sibling implementation of the same
  * permission-gating principle, not a duplicate of DynamicMenu's simpler
  * flat-list use case (which remains valuable for Mobile Bottom
  * Navigation, a genuinely flat list).
@@ -32,6 +37,54 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: "🏠" },
+
+  // People & Academic Setup (Phase 1-2) - list endpoints are
+  // requireAuth-only (tenant-scoped visibility, not a separate RBAC
+  // gate), so no requiredPermission here matches what the API actually
+  // allows.
+  { label: "Schools", href: "/schools", icon: "🏫" },
+  { label: "Branches", href: "/branches", icon: "🏢" },
+  { label: "Academic Sessions", href: "/academic-sessions", icon: "📅" },
+  { label: "Classes", href: "/classes", icon: "🏷️" },
+  { label: "Sections", href: "/sections", icon: "📚" },
+  { label: "Subjects", href: "/subjects", icon: "📖" },
+  { label: "Teachers", href: "/teachers", icon: "🧑‍🏫" },
+  { label: "Students", href: "/students", icon: "🎓" },
+  { label: "Parents", href: "/parents", icon: "👪" },
+  { label: "Users", href: "/users", icon: "🗝️", requiredPermission: "user:read" },
+
+  // Daily Academic Operations (Phase 3)
+  { label: "Attendance", href: "/attendance", icon: "✅", requiredPermission: "attendance:read" },
+  { label: "Exams", href: "/exams", icon: "📝", requiredPermission: "exam:read" },
+  { label: "Homework", href: "/homework", icon: "🏡", requiredPermission: "homework:read" },
+
+  // Communication (Phase 4)
+  {
+    label: "Announcements",
+    href: "/announcements",
+    icon: "📣",
+    requiredPermission: "announcement:read",
+  },
+  { label: "Notifications", href: "/notifications", icon: "🔔" },
+
+  // Fee & Finance (Phase 5)
+  {
+    label: "Fee Structures",
+    href: "/finance/fee-structures",
+    icon: "💳",
+    requiredPermission: "fee:read",
+  },
+  {
+    label: "Invoices & Payments",
+    href: "/finance/invoices",
+    icon: "🧾",
+    requiredPermission: "fee:read",
+  },
+
+  // Reporting & Analytics (Phase 6)
+  { label: "Reports", href: "/reports", icon: "📊", requiredPermission: "report:read" },
+
+  // Account (Phase 1, unchanged)
   { label: "My Account", href: "/account", icon: "👤" },
   { label: "Preferences", href: "/account/preferences", icon: "⚙️" },
   { label: "Active Sessions", href: "/account/sessions", icon: "💻" },
