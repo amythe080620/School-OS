@@ -23,7 +23,7 @@ export async function uploadSchoolLogo(params: {
   mimeType: string;
   data: Buffer;
 }): Promise<SchoolLogoUploadResult> {
-  const validationError = validateAvatarFile(params.mimeType, params.data.byteLength);
+  const validationError = validateAvatarFile(params.mimeType, params.data.byteLength, params.data);
   if (validationError) {
     return { success: false, error: validationError };
   }

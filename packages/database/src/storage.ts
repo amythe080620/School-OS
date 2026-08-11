@@ -74,6 +74,35 @@ export async function checkStorageHealth(
  * principle already fixed in 04_API_STANDARDS.md Section 21.
  */
 const ALLOWED_AVATAR_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
+/**
+ * Content-based file type inspection (Phase 7 security hardening -
+ * 09_SECURITY_GUIDE.md's explicit requirement: "file type is validated
+ * by content inspection (not solely by client-supplied filename/
+ * extension)"). validateAvatarFile previously trusted only the
+ * browser-supplied Content-Type header, which is trivially spoofable -
+ * this checks the actual leading bytes (magic numbers) of each allowed
+ * format instead, so a renamed/relabeled non-image file is rejected
+ * even if its declared mimeType claims otherwise.
+ */
+function matchesDeclaredImageContent(mimeType: string, data: Buffer | Uint8Array): boolean {
+  const bytes = data instanceof Buffer ? data : Buffer.from(data);
+  if (mimeType === "image/jpeg") {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === "image/png") {
+    const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return bytes.length >= 8 && pngSignature.every((byte, i) => bytes[i] === byte);
+  }
+  if (mimeType === "image/webp") {
+    return (
+      bytes.length >= 12 &&
+      bytes.subarray(0, 4).toString("ascii") === "RIFF" &&
+      bytes.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  return false;
+}
 const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 /**
@@ -114,13 +143,14 @@ export function validateDocumentFile(
 }
 
 export interface FileValidationError {
-  code: "INVALID_MIME_TYPE" | "FILE_TOO_LARGE";
+  code: "INVALID_MIME_TYPE" | "FILE_TOO_LARGE" | "CONTENT_MISMATCH";
   message: string;
 }
 
 export function validateAvatarFile(
   mimeType: string,
   sizeBytes: number,
+  data: Buffer | Uint8Array,
 ): FileValidationError | null {
   if (!ALLOWED_AVATAR_MIME_TYPES.includes(mimeType as (typeof ALLOWED_AVATAR_MIME_TYPES)[number])) {
     return {
@@ -132,6 +162,13 @@ export function validateAvatarFile(
     return {
       code: "FILE_TOO_LARGE",
       message: `File exceeds the 5MB size limit.`,
+    };
+  }
+  if (!matchesDeclaredImageContent(mimeType, data)) {
+    return {
+      code: "CONTENT_MISMATCH",
+      message:
+        "The file's actual content does not match its declared type. The file may be corrupted or mislabeled.",
     };
   }
   return null;

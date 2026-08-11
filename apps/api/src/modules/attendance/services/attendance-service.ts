@@ -15,7 +15,7 @@ import {
 import { findSectionById } from "../../section/repositories/section-repository";
 import { findSubjectById } from "../../subject/repositories/subject-repository";
 import { findAcademicSessionById } from "../../academic-session/repositories/academic-session-repository";
-import { findStudentById } from "../../student/repositories/student-repository";
+import { findStudentById, findStudentsByIds } from "../../student/repositories/student-repository";
 import { recordAuthAuditEntry } from "../../auth/audit";
 import { raiseNotificationEvent } from "../../notification/services/notification-service";
 import { getDatabaseClient, schema } from "@school-os/database";
@@ -159,8 +159,13 @@ export async function markAttendance(
     throw new DuplicateAttendanceSessionError();
   }
 
+  // Bulk-fetch every Student in this batch in one query, then validate
+  // in-memory (Phase 7 performance hardening - was one query per entry).
+  const studentIds = input.entries.map((e) => e.studentId);
+  const studentRows = await findStudentsByIds(studentIds);
+  const studentById = new Map(studentRows.map((s) => [s.id, s]));
   for (const entry of input.entries) {
-    const studentRow = await findStudentById(entry.studentId);
+    const studentRow = studentById.get(entry.studentId);
     if (!studentRow || studentRow.isDeleted || studentRow.sectionId !== input.sectionId) {
       throw new StudentNotInSectionError(entry.studentId);
     }

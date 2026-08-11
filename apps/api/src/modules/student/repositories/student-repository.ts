@@ -1,4 +1,4 @@
-import { eq, and, ilike, or, desc, asc, sql as sqlOp, type SQL } from "drizzle-orm";
+import { eq, and, ilike, or, desc, asc, inArray, sql as sqlOp, type SQL } from "drizzle-orm";
 import { getDatabaseClient, schema } from "@school-os/database";
 import type { ListStudentsQuery } from "@school-os/shared-validation";
 
@@ -42,6 +42,13 @@ export async function findStudentById(id: string): Promise<StudentRow | null> {
   const db = getDatabaseClient();
   const [row] = await db.select().from(schema.student).where(eq(schema.student.id, id)).limit(1);
   return row ?? null;
+}
+
+/** Phase 7 performance hardening: bulk fetch for validating a whole roster (e.g. every Student in a mark-attendance/record-exam-results batch) in one query instead of one query per entry. */
+export async function findStudentsByIds(ids: string[]): Promise<StudentRow[]> {
+  if (ids.length === 0) return [];
+  const db = getDatabaseClient();
+  return db.select().from(schema.student).where(inArray(schema.student.id, ids));
 }
 
 export async function findStudentByAdmissionNumber(

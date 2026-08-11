@@ -17,7 +17,7 @@ export async function uploadTeacherPhoto(params: {
   mimeType: string;
   data: Buffer;
 }): Promise<TeacherPhotoUploadResult> {
-  const validationError = validateAvatarFile(params.mimeType, params.data.byteLength);
+  const validationError = validateAvatarFile(params.mimeType, params.data.byteLength, params.data);
   if (validationError) {
     return { success: false, error: validationError };
   }
