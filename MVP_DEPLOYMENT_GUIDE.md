@@ -43,9 +43,9 @@ Full reference lives in `.env.example` at the repo root (already current, valida
 | `DATABASE_URL`                  | Drizzle ORM direct Postgres connection                                                          | Use the Supabase **connection pooler** URL for the app, and the **direct** connection URL for running migrations |
 | `SUPABASE_STORAGE_BUCKET_NAME`  | Photo/document uploads                                                                          | Defaults to `school-os-files` if unset — must exist as a bucket in the Supabase project                          |
 
-**Optional (app boots fine without them; features they gate are Phase 4+ scope, not built yet):**
+**Optional (app boots fine without them):**
 
-`LOG_LEVEL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `WHATSAPP_CLOUD_API_TOKEN`, `WHATSAPP_CLOUD_API_PHONE_NUMBER_ID`, `WHATSAPP_CLOUD_API_VERIFY_TOKEN`.
+`LOG_LEVEL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `WHATSAPP_CLOUD_API_TOKEN`, `WHATSAPP_CLOUD_API_PHONE_NUMBER_ID`, `WHATSAPP_CLOUD_API_VERIFY_TOKEN`. The Notification/Communication module (Phase 4) is built and dispatches real in-app notifications and Announcements — these email/WhatsApp variables remain unused because no email or WhatsApp delivery channel was built (Notification Service dispatches to the `in_app` channel only; see `packages/database/src/schema/communication.ts`'s docblock). Wiring a real email/SMS provider is a genuine future feature, not a bug.
 
 **Never commit real values.** `.env.local` is git-ignored; Staging/Production values live only in the Supabase project settings and Vercel's environment variable store, scoped per environment.
 
