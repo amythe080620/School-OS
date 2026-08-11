@@ -193,7 +193,29 @@ Consistent with the locked `08_DEPLOYMENT_GUIDE.md` Section 4's promotion-path d
 
 ---
 
-## 12. Handover Checklist
+## 12. Known Local-Development Issue — Windows `lightningcss` / Tailwind Binary
+
+**Confirmed root cause:** this codebase's `package-lock.json` has only ever been generated via `npm install` in a Linux environment. npm's lockfile format only fully resolves platform-specific optional dependencies (like `lightningcss-win32-x64-msvc`, `@tailwindcss/oxide-win32-x64-msvc`) for the platform that last ran `npm install` — the _package names_ for other platforms are listed, but their resolved download/integrity data is not. On a fresh Windows `npm install` against this lock file, this can surface as:
+
+```
+Error: Cannot find module '../lightningcss.win32-x64-msvc.node'
+```
+
+**Fix (Windows only, one-time):** delete `node_modules` and `package-lock.json`, clear npm's cache, then run `npm install` **directly on the Windows machine** — this regenerates a Windows-native lock file with the correct binaries resolved.
+
+```powershell
+cd School-OS
+Remove-Item -Recurse -Force node_modules
+Remove-Item -Force package-lock.json
+npm cache clean --force
+npm install
+```
+
+This is not a code defect — it's a lock-file platform-resolution characteristic. It does not affect Linux/macOS developers or the production build pipeline (Vercel resolves its own platform's binaries independently at build time).
+
+---
+
+## 13. Handover Checklist
 
 - [ ] Production Supabase project created, Auth email provider configured, Storage bucket created (private)
 - [ ] All required environment variables set in Vercel (Section 3), scoped correctly to Production
