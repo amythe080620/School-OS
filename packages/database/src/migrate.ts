@@ -509,6 +509,28 @@ async function runMigrations(): Promise<void> {
 
       GRANT SELECT ON fee_structure, fee_structure_item, fee_assignment, invoice, payment TO authenticated;
 
+      -- Phase 6: saved_report_definition, dashboard_configuration - each
+      -- artifact belongs to its creator (School-owned per the locked
+      -- doc, but "belongs to the School/User that created it" - a
+      -- creator's own saved report/dashboard config is personal, same
+      -- pattern as notification_delivery_record, not visible to every
+      -- School-scoped caller like most other tables).
+      DROP POLICY IF EXISTS saved_report_definition_owner_isolation ON saved_report_definition;
+      CREATE POLICY saved_report_definition_owner_isolation ON saved_report_definition FOR SELECT
+        USING (
+          user_id = auth.uid()
+          OR current_user_is_super_admin()
+        );
+
+      DROP POLICY IF EXISTS dashboard_configuration_owner_isolation ON dashboard_configuration;
+      CREATE POLICY dashboard_configuration_owner_isolation ON dashboard_configuration FOR SELECT
+        USING (
+          user_id = auth.uid()
+          OR current_user_is_super_admin()
+        );
+
+      GRANT SELECT ON saved_report_definition, dashboard_configuration TO authenticated;
+
       -- Payment idempotency (Section 20, cited in this phase's
       -- Acceptance Criteria): a retried request carrying the same key
       -- must never create a second Payment. Partial index (WHERE key IS

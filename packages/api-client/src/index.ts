@@ -171,3 +171,16 @@ export {
   type InvoiceListResponse,
   type PaymentListResponse,
 } from "./finance-client";
+export {
+  createReportingApiClient,
+  ReportingApiClientError,
+  type ReportingApiClient,
+  type DashboardSummary,
+  type StudentReportRow,
+  type AttendanceReportData,
+  type AcademicReportData,
+  type FeeReportData,
+  type TeacherReportRow,
+  type SavedReportData,
+  type DashboardConfigData,
+} from "./reporting-client";

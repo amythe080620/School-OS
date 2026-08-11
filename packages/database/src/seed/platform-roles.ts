@@ -122,6 +122,7 @@ export const seedActionLevelPermissions = async (
     "announcement",
     "fee",
     "payment",
+    "report",
   ] as const;
   const actions = ["create", "read", "update", "delete"] as const;
 
@@ -222,6 +223,7 @@ export const seedActionLevelRolePermissions = async (
     addFullCrud(roleId, "announcement");
     addFullCrud(roleId, "fee");
     addFullCrud(roleId, "payment");
+    addFullCrud(roleId, "report");
   }
 
   addReadOnly(branchHead.id, "branch");
@@ -370,6 +372,15 @@ export const seedActionLevelRolePermissions = async (
     assignments.push({ roleId: branchHead.id, permissionId: paymentReadPerm.id });
   if (paymentCreatePerm)
     assignments.push({ roleId: branchHead.id, permissionId: paymentCreatePerm.id });
+
+  // Phase 6: Reporting - Branch Head gets read-only access to Reports/
+  // Dashboards, scoped to their own Branch by the same Branch-scoped
+  // Service pattern as every other module. Teacher does not get this -
+  // reporting/dashboards are a management capability here, matching
+  // "Management Dashboard" in the locked scope, not a day-to-day
+  // teaching action.
+  const reportReadPerm = permByKey.get("report:read");
+  if (reportReadPerm) assignments.push({ roleId: branchHead.id, permissionId: reportReadPerm.id });
 
   if (assignments.length > 0) {
     await db
