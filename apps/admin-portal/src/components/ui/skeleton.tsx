@@ -39,9 +39,13 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 /** Full-screen loading state - branded splash used while a session resolves. */
 export function FullScreenLoading() {
   return (
-    <div className="bg-canvas flex min-h-screen flex-col items-center justify-center gap-5">
-      <BrandMark size={52} className="animate-pulse rounded-2xl" />
-      <Loading />
+    <div className="bg-canvas relative isolate flex min-h-screen flex-col items-center justify-center gap-5 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="absolute top-1/3 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-[#7c3aed] opacity-15 blur-[100px]"
+      />
+      <BrandMark size={56} className="animate-pulse rounded-2xl" />
+      <Loading label="Securing your session…" />
     </div>
   );
 }

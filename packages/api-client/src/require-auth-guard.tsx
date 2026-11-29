@@ -20,9 +20,16 @@ import { useAuth } from "./auth-provider";
 export function RequireAuth({
   children,
   redirectTo = "/login",
+  fallback,
 }: {
   children: ReactNode;
   redirectTo?: string;
+  /**
+   * Optional app-branded loading UI shown while the session resolves (and
+   * while redirecting an unauthenticated visitor). Portals pass their own
+   * design-system splash; omitted, the plain default below is used.
+   */
+  fallback?: ReactNode;
 }) {
   const { state } = useAuth();
 
@@ -33,6 +40,7 @@ export function RequireAuth({
   }, [state.status, redirectTo]);
 
   if (state.status === "loading") {
+    if (fallback) return <>{fallback}</>;
     return (
       <div
         role="status"
@@ -45,7 +53,8 @@ export function RequireAuth({
   }
 
   if (state.status === "unauthenticated") {
-    return null; // redirect effect above is already firing
+    // Redirect effect above is already firing.
+    return fallback ? <>{fallback}</> : null;
   }
 
   return <>{children}</>;

@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/navigation/sidebar";
 import { MobileHeader } from "@/components/navigation/mobile-header";
 import { MobileBottomNav } from "@/components/navigation/mobile-bottom-nav";
 import { GlobalHeader } from "@/components/header/global-header";
+import { FullScreenLoading } from "@/components/ui/skeleton";
 
 /**
  * Dashboard Layout (Task 1.10) — the authenticated application shell
@@ -18,7 +19,7 @@ import { GlobalHeader } from "@/components/header/global-header";
  */
 export function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <RequireAuth>
+    <RequireAuth fallback={<FullScreenLoading />}>
       <div className="bg-canvas flex min-h-screen">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
