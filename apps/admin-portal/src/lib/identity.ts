@@ -26,9 +26,13 @@ export function displayName(email: string): string {
   return cleaned.replace(/\b\w/g, (c) => c.toUpperCase()) || email;
 }
 
-export function initials(email: string): string {
-  const name = displayName(email);
+/** "Rajesh Mehta" -> "RM", "Amythe7" -> "A" */
+export function initialsFromName(name: string): string {
   const [first, second] = name.split(" ").filter(Boolean);
   const letters = first && second ? `${first.charAt(0)}${second.charAt(0)}` : name.charAt(0);
   return letters.toUpperCase();
+}
+
+export function initials(email: string): string {
+  return initialsFromName(displayName(email));
 }

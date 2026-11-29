@@ -7,13 +7,29 @@ import { SkeletonStack } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   IconActivity,
+  IconBook,
+  IconBuilding,
+  IconCalendar,
+  IconClipboardCheck,
+  IconFileText,
+  IconGraduation,
+  IconGrid,
   IconKey,
+  IconLayers,
   IconLogIn,
   IconLogOut,
+  IconMegaphone,
   IconMonitor,
+  IconNotebook,
+  IconPresentation,
+  IconReceipt,
+  IconRupee,
+  IconSchool,
   IconShield,
   IconSliders,
   IconUser,
+  IconUsers,
+  IconWallet,
   type IconComponent,
 } from "@/components/ui/icons";
 
@@ -32,7 +48,44 @@ const ACTIONS: Record<string, { label: string; icon: IconComponent }> = {
   email_verified: { label: "Verified email", icon: IconShield },
   role_assigned: { label: "Role assigned", icon: IconShield },
   role_revoked: { label: "Role revoked", icon: IconShield },
+  student_admitted: { label: "Student admitted", icon: IconGraduation },
+  homework_assigned: { label: "Homework assigned", icon: IconNotebook },
+  exam_results_recorded: { label: "Exam results recorded", icon: IconFileText },
+  parent_student_relationship_added: { label: "Parent linked to student", icon: IconUsers },
+  user_invited: { label: "User invited", icon: IconShield },
 };
+
+/** Module icon by the action's entity prefix (audit actions are "<entity>_<verb>"). */
+const PREFIX_ICONS: Array<[string, IconComponent]> = [
+  ["academic_session", IconCalendar],
+  ["attendance", IconClipboardCheck],
+  ["announcement", IconMegaphone],
+  ["fee", IconWallet],
+  ["invoice", IconReceipt],
+  ["payment", IconRupee],
+  ["student", IconGraduation],
+  ["teacher", IconPresentation],
+  ["parent", IconUsers],
+  ["exam", IconFileText],
+  ["homework", IconNotebook],
+  ["school", IconSchool],
+  ["branch", IconBuilding],
+  ["class", IconLayers],
+  ["section", IconGrid],
+  ["subject", IconBook],
+  ["user", IconShield],
+  ["permission", IconShield],
+];
+
+/** "payment_recorded" -> "Payment recorded", with the module's icon. */
+function describeAction(action: string): { label: string; icon: IconComponent } {
+  const known = ACTIONS[action];
+  if (known) return known;
+  const words = action.replace(/_/g, " ");
+  const label = words.charAt(0).toUpperCase() + words.slice(1);
+  const icon = PREFIX_ICONS.find(([prefix]) => action.startsWith(prefix))?.[1] ?? IconActivity;
+  return { label, icon };
+}
 
 function relativeTime(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
@@ -93,7 +146,7 @@ export function ActivityTimeline({
     return (
       <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {items.slice(0, limit).map((item) => {
-          const meta = ACTIONS[item.action] ?? { label: item.action, icon: IconActivity };
+          const meta = describeAction(item.action);
           const Icon = meta.icon;
           return (
             <li
@@ -120,7 +173,7 @@ export function ActivityTimeline({
     <ol className="relative space-y-1">
       <span aria-hidden="true" className="bg-line absolute top-3 bottom-3 left-[17px] w-px" />
       {items.slice(0, limit).map((item) => {
-        const meta = ACTIONS[item.action] ?? { label: item.action, icon: IconActivity };
+        const meta = describeAction(item.action);
         const Icon = meta.icon;
         return (
           <li key={item.id} className="relative flex items-start gap-3 rounded-xl p-1.5">

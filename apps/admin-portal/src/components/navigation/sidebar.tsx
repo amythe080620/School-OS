@@ -7,7 +7,7 @@ import { useAuth } from "@school-os/api-client";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/ui/brand";
 import { IconLogOut, IconPanelLeft, IconStar } from "@/components/ui/icons";
-import { displayName, initials, roleLabel } from "@/lib/identity";
+import { useIdentity } from "@/components/use-identity";
 import { NAV_GROUPS, NAV_ITEMS, findActiveHref, type NavItem } from "./nav-config";
 import { useNavAccess } from "./use-nav-access";
 
@@ -171,10 +171,10 @@ function SectionLabel({ collapsed, children }: { collapsed: boolean; children: s
 
 function SidebarUserCard({ collapsed }: { collapsed: boolean }) {
   const { state, logout } = useAuth();
+  const me = useIdentity();
   if (state.status !== "authenticated") return null;
 
-  const email = state.session.userEmail;
-  const role = roleLabel(state.session.isSuperAdmin, state.roles);
+  const role = me.role;
 
   return (
     <div className="border-line border-t p-3">
@@ -185,11 +185,11 @@ function SidebarUserCard({ collapsed }: { collapsed: boolean }) {
         )}
       >
         <span className="bg-brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white">
-          {initials(email)}
+          {me.initials}
         </span>
         {!collapsed && (
           <div className="min-w-0 flex-1">
-            <p className="text-ink truncate text-sm font-bold">{displayName(email)}</p>
+            <p className="text-ink truncate text-sm font-bold">{me.name}</p>
             <p className="text-ink-3 truncate text-xs">{role}</p>
           </div>
         )}

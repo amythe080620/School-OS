@@ -11,7 +11,7 @@ import {
   IconUser,
   type IconComponent,
 } from "@/components/ui/icons";
-import { displayName, initials, roleLabel } from "@/lib/identity";
+import { useIdentity } from "@/components/use-identity";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,6 +26,7 @@ const LINKS: Array<{ href: string; label: string; icon: IconComponent }> = [
 
 export function UserMenu() {
   const { state, logout } = useAuth();
+  const me = useIdentity();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -49,7 +50,7 @@ export function UserMenu() {
   if (state.status !== "authenticated") return null;
 
   const email = state.session.userEmail;
-  const role = roleLabel(state.session.isSuperAdmin, state.roles);
+  const role = me.role;
 
   return (
     <div ref={ref} className="relative">
@@ -67,12 +68,10 @@ export function UserMenu() {
           aria-hidden="true"
           className="bg-brand-gradient shadow-glow flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold text-white"
         >
-          {initials(email)}
+          {me.initials}
         </span>
         <span className="hidden min-w-0 flex-col leading-tight xl:flex">
-          <span className="text-ink max-w-[160px] truncate text-sm font-bold">
-            {displayName(email)}
-          </span>
+          <span className="text-ink max-w-[160px] truncate text-sm font-bold">{me.name}</span>
           <span className="text-ink-3 text-[11px] font-medium">{role}</span>
         </span>
         <IconChevronDown
@@ -87,7 +86,7 @@ export function UserMenu() {
           className="animate-fade-up border-line bg-elevated shadow-pop absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl border"
         >
           <div className="bg-soft-gradient border-line border-b px-4 py-3.5">
-            <p className="text-ink truncate text-sm font-bold">{displayName(email)}</p>
+            <p className="text-ink truncate text-sm font-bold">{me.name}</p>
             <p className="text-ink-2 truncate text-xs">{email}</p>
             <span className="border-brand/25 bg-brand-soft text-brand-ink mt-2 inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-bold tracking-wide uppercase">
               {role}

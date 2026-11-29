@@ -6,7 +6,7 @@ import { useAuth } from "@school-os/api-client";
 import { Sheet } from "@/components/ui/sheet";
 import { IconLogOut } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { displayName, initials, roleLabel } from "@/lib/identity";
+import { useIdentity } from "@/components/use-identity";
 import { NAV_GROUPS, findActiveHref } from "./nav-config";
 import { useNavAccess } from "./use-nav-access";
 
@@ -21,21 +21,18 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
   const activeHref = findActiveHref(pathname);
   const { visibleGroups } = useNavAccess();
   const { state, logout } = useAuth();
+  const me = useIdentity();
 
   return (
     <Sheet open={open} onClose={onClose} title="Menu" side="left">
       {state.status === "authenticated" && (
         <div className="bg-soft-gradient border-line mb-4 flex items-center gap-3 rounded-2xl border p-3">
           <span className="bg-brand-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white">
-            {initials(state.session.userEmail)}
+            {me.initials}
           </span>
           <div className="min-w-0">
-            <p className="text-ink truncate text-sm font-bold">
-              {displayName(state.session.userEmail)}
-            </p>
-            <p className="text-ink-2 truncate text-xs">
-              {roleLabel(state.session.isSuperAdmin, state.roles)}
-            </p>
+            <p className="text-ink truncate text-sm font-bold">{me.name}</p>
+            <p className="text-ink-2 truncate text-xs">{me.role}</p>
           </div>
         </div>
       )}

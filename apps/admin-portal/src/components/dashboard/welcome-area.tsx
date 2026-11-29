@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useAuth } from "@school-os/api-client";
-import { displayName, roleLabel } from "@/lib/identity";
+import { useIdentity } from "@/components/use-identity";
 
 /**
  * Welcome Area (Task 1.10's Dashboard Shell) - THERAY hero: live status
@@ -11,13 +11,14 @@ import { displayName, roleLabel } from "@/lib/identity";
  */
 export function WelcomeArea({ actions }: { actions?: ReactNode }) {
   const { state } = useAuth();
+  const me = useIdentity();
 
   if (state.status !== "authenticated") return null;
 
   const now = new Date();
   const hour = now.getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const role = roleLabel(state.session.isSuperAdmin, state.roles);
+  const role = me.role;
   const today = now.toLocaleDateString(undefined, {
     weekday: "long",
     day: "numeric",
@@ -50,8 +51,7 @@ export function WelcomeArea({ actions }: { actions?: ReactNode }) {
             <span className="text-ink-3 font-medium">{today}</span>
           </div>
           <h1 className="text-ink mt-4 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
-            {greeting},{" "}
-            <span className="text-gradient">{displayName(state.session.userEmail)}</span>
+            {greeting}, <span className="text-gradient">{me.firstName}</span>
           </h1>
           <p className="text-ink-2 mt-2 max-w-xl text-sm sm:text-base">
             {state.session.isSuperAdmin
