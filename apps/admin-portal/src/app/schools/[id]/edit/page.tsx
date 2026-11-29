@@ -110,19 +110,22 @@ function EditSchoolForm({ id }: { id: string }) {
 
   if (!loaded) {
     return (
-      <div className="mx-auto max-w-lg p-4 py-8">
+      <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={5} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-lg p-4 py-8">
-      <h1 className="mb-6 text-xl font-semibold text-neutral-900">Edit School</h1>
+    <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title mb-6">Edit School</h1>
       <Card>
         <Form onSubmit={handleSubmit}>
           {formError && (
-            <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+            >
               {formError}
             </p>
           )}
@@ -142,7 +145,7 @@ function EditSchoolForm({ id }: { id: string }) {
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => void handleLogoChange(e)}
                 disabled={isUploadingLogo}
-                className="block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-md file:border-0 file:bg-neutral-900 file:px-4 file:py-2 file:text-sm file:text-white"
+                className="file:bg-brand block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-lg file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
               />
               {isUploadingLogo && <p className="mt-2 text-sm text-neutral-600">Uploading…</p>}
               {logoError && (

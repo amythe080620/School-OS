@@ -73,7 +73,10 @@ function FeeStructureDetail({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -82,7 +85,7 @@ function FeeStructureDetail({ id }: { id: string }) {
 
   if (!structure) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
@@ -91,8 +94,8 @@ function FeeStructureDetail({ id }: { id: string }) {
   const total = items.reduce((sum, it) => sum + Number(it.amount), 0);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">{structure.name}</h1>
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">{structure.name}</h1>
 
       <Card>
         <p className="mb-4 text-sm text-neutral-600">

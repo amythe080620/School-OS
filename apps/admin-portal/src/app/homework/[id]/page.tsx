@@ -113,7 +113,10 @@ function HomeworkDetail({ id }: { id: string }) {
   if (error && !homeworkRow) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -122,15 +125,15 @@ function HomeworkDetail({ id }: { id: string }) {
 
   if (!homeworkRow) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">{homeworkRow.title}</h1>
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">{homeworkRow.title}</h1>
 
       <Card>
         <p className="mb-2 text-sm text-neutral-600">
@@ -149,11 +152,14 @@ function HomeworkDetail({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">
           Submissions ({submissions.length})
         </h2>
         {error && (
-          <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger mb-3 rounded-xl border p-3 text-sm"
+          >
             {error}
           </p>
         )}
@@ -173,9 +179,9 @@ function HomeworkDetail({ id }: { id: string }) {
                       type="button"
                       disabled={savingId === s.id}
                       onClick={() => void handleStatusChange(s.id, opt.value)}
-                      className={`min-h-11 rounded-md px-2 text-xs font-medium disabled:opacity-50 ${
+                      className={`min-h-11 rounded-lg px-2 text-xs font-medium disabled:opacity-50 ${
                         s.status === opt.value
-                          ? "bg-neutral-900 text-white"
+                          ? "bg-brand text-white"
                           : "border border-neutral-300 text-neutral-700"
                       }`}
                     >

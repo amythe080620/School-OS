@@ -113,7 +113,10 @@ function AccountContent() {
   if (loadError) {
     return (
       <div className="mx-auto max-w-lg p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {loadError}
         </p>
       </div>
@@ -121,11 +124,13 @@ function AccountContent() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">My Account</h1>
+    <div className="mx-auto max-w-lg space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">My Account</h1>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Profile Picture</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">
+          Profile Picture
+        </h2>
         <label className="block">
           <span className="sr-only">Upload profile picture</span>
           <input
@@ -133,7 +138,7 @@ function AccountContent() {
             accept="image/jpeg,image/png,image/webp"
             onChange={handleAvatarChange}
             disabled={isUploading}
-            className="block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-md file:border-0 file:bg-neutral-900 file:px-4 file:py-2 file:text-sm file:text-white"
+            className="file:bg-brand block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-lg file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
           />
         </label>
         {isUploading && <p className="mt-2 text-sm text-neutral-600">Uploading…</p>}
@@ -145,15 +150,23 @@ function AccountContent() {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Profile Details</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">
+          Profile Details
+        </h2>
         <form onSubmit={handleSave} noValidate>
           {saveError && (
-            <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger mb-4 rounded-xl border p-3 text-sm"
+            >
               {saveError}
             </p>
           )}
           {saveSuccess && (
-            <p role="status" className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">
+            <p
+              role="status"
+              className="border-success/25 bg-success-soft text-success mb-4 rounded-xl border p-3 text-sm"
+            >
               Profile updated.
             </p>
           )}
@@ -203,7 +216,7 @@ function AccountContent() {
 function ProfileSkeleton() {
   return (
     <div
-      className="mx-auto max-w-lg space-y-6 p-4 py-8"
+      className="mx-auto max-w-lg space-y-6 px-4 py-6 sm:px-6 lg:py-8"
       aria-busy="true"
       aria-label="Loading profile"
     >

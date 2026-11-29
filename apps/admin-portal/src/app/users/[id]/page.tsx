@@ -106,7 +106,10 @@ function UserDetails({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -115,16 +118,16 @@ function UserDetails({ id }: { id: string }) {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">{user.fullName}</h1>
+        <h1 className="page-title">{user.fullName}</h1>
         <PermissionGuard permission="user:update">
           <Link href={`/users/${id}/edit`}>
             <Button type="button" variant="secondary" className="w-auto">
@@ -156,9 +159,12 @@ function UserDetails({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Roles</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Roles</h2>
         {roleError && (
-          <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger mb-3 rounded-xl border p-3 text-sm"
+          >
             {roleError}
           </p>
         )}
@@ -169,7 +175,7 @@ function UserDetails({ id }: { id: string }) {
             {roles.map((r) => (
               <li
                 key={r.roleId}
-                className="flex items-center justify-between rounded-md border border-neutral-200 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg border border-neutral-200 px-3 py-2 text-sm"
               >
                 <span>{r.roleDisplayName}</span>
                 <PermissionGuard permission="user:update">

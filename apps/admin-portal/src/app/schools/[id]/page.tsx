@@ -69,7 +69,10 @@ function SchoolDetails({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -78,16 +81,16 @@ function SchoolDetails({ id }: { id: string }) {
 
   if (!school) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">{school.name}</h1>
+        <h1 className="page-title">{school.name}</h1>
         <PermissionGuard permission="school:update">
           <Link href={`/schools/${id}/edit`}>
             <Button type="button" variant="secondary" className="w-auto">

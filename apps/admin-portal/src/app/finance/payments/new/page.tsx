@@ -94,17 +94,23 @@ function RecordPaymentForm() {
   }
 
   return (
-    <div className="mx-auto max-w-lg p-4 py-8">
-      <h1 className="mb-6 text-xl font-semibold text-neutral-900">Record Payment</h1>
+    <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title mb-6">Record Payment</h1>
       <Card>
         <Form onSubmit={handleSubmit}>
           {formError && (
-            <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+            >
               {formError}
             </p>
           )}
           {success && (
-            <p role="status" className="rounded-md bg-green-50 p-3 text-sm text-green-700">
+            <p
+              role="status"
+              className="border-success/25 bg-success-soft text-success rounded-xl border p-3 text-sm"
+            >
               Payment recorded successfully.
             </p>
           )}
@@ -120,7 +126,7 @@ function RecordPaymentForm() {
           </FormField>
 
           {invoiceRow && (
-            <div className="rounded-md bg-neutral-50 p-3 text-sm text-neutral-700">
+            <div className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-700">
               Invoice {invoiceRow.invoiceNumber} — Amount {Number(invoiceRow.amount).toFixed(2)} —
               Status {invoiceRow.status.replace("_", " ")}
             </div>

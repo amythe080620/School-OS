@@ -1,27 +1,388 @@
 @import "tailwindcss";
 
-@theme {
-  /* Global tokens (05_UI_UX_DESIGN_SYSTEM.md Section 42) - minimal starter set,
-     expanded when packages/design-tokens is populated in a later task. */
-  --color-background: #ffffff;
-  --color-foreground: #0a0a0a;
-}
-
 /*
- * Dark Mode (Task 1.9, implementing 05_UI_UX_DESIGN_SYSTEM.md Section 38:
- * "a first-class, fully supported theme, not an inverted afterthought" -
- * every semantic token gets both a Light and Dark value defined together).
- * Applied via a data-theme attribute on <html>, set by
- * components/theme-provider.tsx based on the user's persisted preference
- * (packages/api-client's ProfileData) or system preference as the
- * sensible default (Section 38: "respects system-level theme preference").
+ * School OS design system - adapted from the THERAY handoff
+ * (DESIGN_LIGHT.md "Pristine Canvas" + DESIGN_DARK.md "Obsidian Tier").
+ *
+ * Two layers:
+ * 1. Semantic tokens (canvas/surface/line/ink/brand/...) used by every
+ *    redesigned component: bg-surface, text-ink, border-line, ...
+ * 2. The legacy Tailwind palette (neutral + the few status colors the
+ *    existing screens use) is remapped per theme, so every screen that
+ *    still uses text-neutral-900 / bg-red-50 / ... renders correctly in
+ *    BOTH light and dark without touching each page.
+ *
+ * The theme is applied as data-theme="light|dark" on <html> (see
+ * components/theme-provider.tsx and the pre-paint script in layout.tsx).
  */
-[data-theme="dark"] {
-  --color-background: #0a0a0a;
-  --color-foreground: #f5f5f5;
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  /* Legacy neutral scale -> THERAY slate ink/surface ramp (light). */
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #020617;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 14s ease-in-out infinite;
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+/* Semantic tokens - resolved at runtime from the theme variables below. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-rail: var(--rail);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-3: var(--brand-3);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --shadow-card: var(--shadow-card-v);
+  --shadow-lift: var(--shadow-lift-v);
+  --shadow-pop: var(--shadow-pop-v);
+  --shadow-glow: var(--shadow-glow-v);
+}
+
+/* ---------- THERAY Light ("Pristine Canvas") ---------- */
+:root {
+  color-scheme: light;
+  --canvas: #f6f7fb;
+  --rail: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --elevated: #ffffff;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+
+  --brand: #2563eb;
+  --brand-2: #7c3aed;
+  --brand-3: #e11d48;
+  --brand-ink: #1d4ed8;
+  --brand-soft: #eef2ff;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --info: #4f46e5;
+  --info-soft: #eef2ff;
+
+  --gradient-brand: linear-gradient(135deg, #2563eb 0%, #7c3aed 52%, #e11d48 100%);
+  --gradient-soft: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.08) 0%,
+    rgba(124, 58, 237, 0.06) 50%,
+    rgba(225, 29, 72, 0.08) 100%
+  );
+  --glass: rgba(255, 255, 255, 0.82);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --shadow-card-v: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-lift-v: 0 8px 20px -4px rgba(37, 99, 235, 0.12);
+  --shadow-pop-v: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+  --shadow-glow-v: 0 6px 18px -6px rgba(124, 58, 237, 0.55);
+}
+
+/* ---------- THERAY Dark ("Obsidian Tier") ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #12131a;
+  --rail: #191a24;
+  --surface: #20212d;
+  --surface-2: #1a1b25;
+  --surface-3: #282a38;
+  --elevated: #282a38;
+  --line: #353747;
+  --line-strong: #464859;
+  --ink: #f5f5fa;
+  --ink-2: #a5a7b5;
+  --ink-3: #8b8d9f;
+
+  --brand: #7c3aed;
+  --brand-2: #8b5cf6;
+  --brand-3: #db2777;
+  --brand-ink: #c4b5fd;
+  --brand-soft: rgba(139, 92, 246, 0.14);
+
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.13);
+  --warning: #fbbf24;
+  --warning-soft: rgba(245, 158, 11, 0.13);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.13);
+  --info: #a78bfa;
+  --info-soft: rgba(139, 92, 246, 0.13);
+
+  --gradient-brand: linear-gradient(135deg, #1e40af 0%, #7c3aed 50%, #db2777 100%);
+  --gradient-soft: linear-gradient(
+    135deg,
+    rgba(30, 64, 175, 0.22) 0%,
+    rgba(124, 58, 237, 0.16) 50%,
+    rgba(219, 39, 119, 0.16) 100%
+  );
+  --glass: rgba(25, 26, 36, 0.78);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5a7b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --shadow-card-v: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+  --shadow-lift-v: 0 0 0 1px rgba(124, 58, 237, 0.35), 0 10px 28px -6px rgba(0, 0, 0, 0.6);
+  --shadow-pop-v: 0 12px 32px -4px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-glow-v: 0 0 18px -2px rgba(124, 58, 237, 0.55);
+
+  /* Legacy neutral scale, inverted onto the Obsidian ramp. */
+  --color-neutral-50: #1a1b25;
+  --color-neutral-100: #262838;
+  --color-neutral-200: #353747;
+  --color-neutral-300: #464859;
+  --color-neutral-400: #727485;
+  --color-neutral-500: #8b8d9f;
+  --color-neutral-600: #a5a7b5;
+  --color-neutral-700: #c3c5d1;
+  --color-neutral-800: #e0e1e9;
+  --color-neutral-900: #f5f5fa;
+  --color-neutral-950: #ffffff;
+
+  /* Status tints used by existing screens (alerts, pills): light tints
+     become deep tinted surfaces, dark text shades become bright. */
+  --color-red-50: #2a171c;
+  --color-red-100: #3a1b22;
+  --color-red-200: #5a2430;
+  --color-red-500: #ef4444;
+  --color-red-600: #ef4444;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-green-50: #0f2a21;
+  --color-green-100: #12362a;
+  --color-green-600: #059669;
+  --color-green-700: #6ee7b7;
+  --color-green-800: #a7f3d0;
+  --color-yellow-100: #372e0c;
+  --color-yellow-700: #fcd34d;
+  --color-yellow-800: #fde68a;
+  --color-amber-100: #3a2a0c;
+  --color-amber-800: #fcd34d;
+  --color-blue-100: #172554;
+  --color-blue-700: #93c5fd;
+  --color-blue-800: #bfdbfe;
+}
+
+/* Legacy "bg-white" panels become the Obsidian card surface in dark. */
+:root[data-theme="dark"] .bg-white {
+  background-color: var(--surface);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-feature-settings:
+      "cv05" 1,
+      "ss01" 1;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 25%, transparent);
+  }
+
+  /* Native dialogs (Dialog/Sheet) otherwise use the UA Canvas colors. */
+  dialog {
+    color: var(--ink);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--brand);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-3);
+    opacity: 0.85;
+  }
+
+  /* Legacy forms: inputs/textarea/select without their own background
+     follow the surface so they never render white-on-dark. */
+  textarea,
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]) {
+    background-color: transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@utility bg-brand-gradient {
+  background-image: var(--gradient-brand);
+}
+
+@utility bg-soft-gradient {
+  background-image: var(--gradient-soft);
+}
+
+@utility text-gradient {
+  background-image: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page-level title used by every module screen. */
+@utility page-title {
+  font-size: 1.625rem;
+  line-height: 2.125rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+/* 3px spectrum strip on top of highlighted cards (THERAY "summary card"). */
+@utility accent-top {
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background-image: var(--gradient-brand);
+  }
+}
+
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-3) 0%,
+    color-mix(in srgb, var(--surface-3) 55%, var(--surface)) 50%,
+    var(--surface-3) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Standalone keyframes (always emitted, independent of utility usage). */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.06);
+  }
+}
+
+/* Native <dialog> open animations for Dialog / Sheet. */
+dialog[open].ui-dialog {
+  animation: fade-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+dialog.ui-dialog::backdrop,
+dialog.ui-sheet::backdrop {
+  background: rgba(2, 6, 23, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+dialog[open].ui-sheet-left {
+  animation: sheet-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+dialog[open].ui-sheet-right {
+  animation: sheet-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+dialog[open].ui-sheet-bottom {
+  animation: sheet-bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes sheet-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes sheet-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes sheet-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

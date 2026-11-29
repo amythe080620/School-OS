@@ -55,8 +55,8 @@ function FeeReport() {
   }, [client, fromDate, toDate]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">Fee & Finance Report</h1>
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">Fee & Finance Report</h1>
 
       <div className="flex gap-4">
         <div className="flex-1">
@@ -80,7 +80,10 @@ function FeeReport() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       )}
@@ -104,7 +107,9 @@ function FeeReport() {
             </Card>
           </div>
           <Card>
-            <h2 className="mb-3 text-base font-medium text-neutral-900">Invoice Status</h2>
+            <h2 className="mb-3 text-base font-bold tracking-tight text-neutral-900">
+              Invoice Status
+            </h2>
             <div className="grid grid-cols-3 gap-4 text-center">
               <div>
                 <p className="text-xl font-semibold text-green-700">
@@ -127,7 +132,9 @@ function FeeReport() {
             </div>
           </Card>
           <Card>
-            <h2 className="mb-3 text-base font-medium text-neutral-900">Collections by Method</h2>
+            <h2 className="mb-3 text-base font-bold tracking-tight text-neutral-900">
+              Collections by Method
+            </h2>
             {data.byMethod.length === 0 ? (
               <p className="text-sm text-neutral-500">No Payments recorded in this range.</p>
             ) : (

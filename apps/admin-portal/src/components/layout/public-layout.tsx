@@ -1,26 +1,22 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/ui/brand";
 
 /**
  * Public Layout (Task 1.10). For unauthenticated, non-auth-flow pages -
- * distinct from Task 1.7's AuthLayout (card.tsx), which is specifically
- * for the centered-card login/reset-password screen family. No page in
- * admin-portal consumes this yet (the app's only unauthenticated route is
- * "/", which redirects straight to /login) - built now as the reusable
- * shell Task 1.10 requires, ready for a future public-facing screen
- * (e.g., an onboarding-inquiry landing) without requiring a new layout
- * to be invented at that point.
+ * distinct from AuthLayout (card.tsx), which is specifically for the
+ * centered-card login/reset-password screen family.
  */
 export function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-neutral-200 px-4 py-4">
-        <Link href="/" className="text-lg font-semibold text-neutral-900">
-          School OS
+    <div className="bg-canvas flex min-h-screen flex-col">
+      <header className="glass border-line sticky top-0 z-30 border-b px-4 py-3 sm:px-8">
+        <Link href="/" aria-label="School OS home">
+          <BrandLogo subtitle="School management" />
         </Link>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-neutral-200 px-4 py-4 text-center text-xs text-neutral-500">
+      <footer className="border-line text-ink-3 border-t px-4 py-5 text-center text-xs">
         © {new Date().getFullYear()} School OS
       </footer>
     </div>

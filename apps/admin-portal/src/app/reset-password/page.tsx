@@ -59,7 +59,10 @@ export default function ResetPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit} noValidate>
           {formError && (
-            <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger mb-4 rounded-xl border p-3 text-sm"
+            >
               {formError}
             </p>
           )}

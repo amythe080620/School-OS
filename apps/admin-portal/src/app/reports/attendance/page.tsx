@@ -56,8 +56,8 @@ function AttendanceReport() {
   }, [client, fromDate, toDate]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">Attendance Report</h1>
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">Attendance Report</h1>
 
       <div className="flex gap-4">
         <div className="flex-1">
@@ -81,7 +81,10 @@ function AttendanceReport() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       )}
@@ -111,7 +114,7 @@ function AttendanceReport() {
             </div>
           </Card>
           <Card>
-            <h2 className="mb-3 text-base font-medium text-neutral-900">By Date</h2>
+            <h2 className="mb-3 text-base font-bold tracking-tight text-neutral-900">By Date</h2>
             <ul className="divide-y divide-neutral-200">
               {data.byDate.map((d) => (
                 <li key={d.date} className="flex items-center justify-between py-2 text-sm">

@@ -2,13 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 /**
- * Quick Actions (Task 1.10, both Mobile and Dashboard Shell contexts -
- * one shared component, not two, since the requirement is identical:
- * a small set of prominent action shortcuts). Generic over an actions
- * list rather than hardcoding business actions ("Add Student," "Mark
- * Attendance," etc.) - none of those modules exist yet
- * ("Do NOT implement business widgets"). Defaults to an empty set,
- * rendering nothing rather than a misleading placeholder.
+ * Quick Actions (Task 1.10) - a small set of prominent action shortcuts,
+ * generic over an actions list. Renders nothing for an empty set rather
+ * than a misleading placeholder.
  */
 export interface QuickAction {
   label: string;
@@ -25,7 +21,7 @@ export function QuickActions({ actions = [] }: { actions?: QuickAction[] }) {
         <Link
           key={action.href}
           href={action.href}
-          className="flex min-h-11 items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm text-white"
+          className="bg-brand-gradient shadow-glow flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110"
         >
           {action.icon}
           {action.label}

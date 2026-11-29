@@ -50,11 +50,14 @@ function AcademicReport() {
   }, [client]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">Academic Report</h1>
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">Academic Report</h1>
 
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       )}
@@ -64,7 +67,7 @@ function AcademicReport() {
       ) : data ? (
         <>
           <Card>
-            <h2 className="mb-3 text-base font-medium text-neutral-900">Exams</h2>
+            <h2 className="mb-3 text-base font-bold tracking-tight text-neutral-900">Exams</h2>
             {data.exams.length === 0 ? (
               <EmptyState title="No Exams found" message="No Exams have been recorded yet." />
             ) : (
@@ -82,7 +85,7 @@ function AcademicReport() {
             )}
           </Card>
           <Card>
-            <h2 className="mb-3 text-base font-medium text-neutral-900">Homework</h2>
+            <h2 className="mb-3 text-base font-bold tracking-tight text-neutral-900">Homework</h2>
             <p className="text-sm text-neutral-700">
               {data.homework.submittedCount} of {data.homework.totalAssigned} submitted (
               {data.homework.totalAssigned > 0

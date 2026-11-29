@@ -5,27 +5,55 @@ import { createProfileApiClient, type ActivityItem } from "@school-os/api-client
 import { getClientEnv } from "@school-os/config";
 import { SkeletonStack } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
+import {
+  IconActivity,
+  IconKey,
+  IconLogIn,
+  IconLogOut,
+  IconMonitor,
+  IconShield,
+  IconSliders,
+  IconUser,
+  type IconComponent,
+} from "@/components/ui/icons";
 
 /**
  * Activity Timeline (Task 1.10). Real data from audit_log_entry via
- * GET /v1/activity (apps/api/src/modules/activity) - not a fabricated
- * business widget, a read-only view of already-real auth/profile/RBAC
- * events.
+ * GET /v1/activity - a read-only view of auth/profile/RBAC events.
  */
-const ACTION_LABELS: Record<string, string> = {
-  login_success: "Signed in",
-  logout: "Signed out",
-  profile_updated: "Updated profile",
-  avatar_updated: "Updated profile picture",
-  password_changed: "Changed password",
-  preferences_updated: "Updated preferences",
-  session_terminated: "Ended a session",
-  email_verified: "Verified email",
-  role_assigned: "Role assigned",
-  role_revoked: "Role revoked",
+const ACTIONS: Record<string, { label: string; icon: IconComponent }> = {
+  login_success: { label: "Signed in", icon: IconLogIn },
+  logout: { label: "Signed out", icon: IconLogOut },
+  profile_updated: { label: "Updated profile", icon: IconUser },
+  avatar_updated: { label: "Updated profile picture", icon: IconUser },
+  password_changed: { label: "Changed password", icon: IconKey },
+  preferences_updated: { label: "Updated preferences", icon: IconSliders },
+  session_terminated: { label: "Ended a session", icon: IconMonitor },
+  email_verified: { label: "Verified email", icon: IconShield },
+  role_assigned: { label: "Role assigned", icon: IconShield },
+  role_revoked: { label: "Role revoked", icon: IconShield },
 };
 
-export function ActivityTimeline() {
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.round(diff / 60_000);
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  const hrs = Math.round(min / 60);
+  if (hrs < 24) return `${hrs} hr${hrs > 1 ? "s" : ""} ago`;
+  const days = Math.round(hrs / 24);
+  if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
+export function ActivityTimeline({
+  limit = 6,
+  variant = "timeline",
+}: {
+  limit?: number;
+  /** "timeline": vertical rail (narrow columns); "grid": two-column tiles (wide columns). */
+  variant?: "timeline" | "grid";
+}) {
   const [client] = useState(() => createProfileApiClient(getClientEnv().NEXT_PUBLIC_APP_URL));
   const [items, setItems] = useState<ActivityItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,34 +75,67 @@ export function ActivityTimeline() {
 
   if (error) {
     return (
-      <p role="alert" className="text-sm text-red-600">
+      <p role="alert" className="bg-danger-soft text-danger rounded-xl p-3 text-sm">
         {error}
       </p>
     );
   }
 
   if (items === null) {
-    return <SkeletonStack count={3} />;
+    return <SkeletonStack count={4} />;
   }
 
   if (items.length === 0) {
-    return <EmptyState title="No recent activity" />;
+    return <EmptyState icon={<IconActivity size={24} />} title="No recent activity" />;
+  }
+
+  if (variant === "grid") {
+    return (
+      <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {items.slice(0, limit).map((item) => {
+          const meta = ACTIONS[item.action] ?? { label: item.action, icon: IconActivity };
+          const Icon = meta.icon;
+          return (
+            <li
+              key={item.id}
+              className="border-line bg-surface-2 flex items-center gap-3 rounded-2xl border px-3.5 py-3"
+            >
+              <span className="border-line bg-surface text-brand-ink flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border">
+                <Icon size={16} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-ink truncate text-sm font-semibold">{meta.label}</p>
+                <p className="text-ink-3 text-xs" title={new Date(item.createdAt).toLocaleString()}>
+                  {relativeTime(item.createdAt)}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    );
   }
 
   return (
-    <ol className="space-y-3">
-      {items.map((item) => (
-        <li key={item.id} className="flex items-start gap-3 text-sm">
-          <span
-            aria-hidden="true"
-            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-400"
-          />
-          <div>
-            <p className="text-neutral-900">{ACTION_LABELS[item.action] ?? item.action}</p>
-            <p className="text-xs text-neutral-500">{new Date(item.createdAt).toLocaleString()}</p>
-          </div>
-        </li>
-      ))}
+    <ol className="relative space-y-1">
+      <span aria-hidden="true" className="bg-line absolute top-3 bottom-3 left-[17px] w-px" />
+      {items.slice(0, limit).map((item) => {
+        const meta = ACTIONS[item.action] ?? { label: item.action, icon: IconActivity };
+        const Icon = meta.icon;
+        return (
+          <li key={item.id} className="relative flex items-start gap-3 rounded-xl p-1.5">
+            <span className="border-line bg-surface text-brand-ink relative z-10 flex h-[26px] w-[26px] shrink-0 translate-x-[4px] items-center justify-center rounded-lg border">
+              <Icon size={14} />
+            </span>
+            <div className="min-w-0 flex-1 pl-1">
+              <p className="text-ink text-sm font-semibold">{meta.label}</p>
+              <p className="text-ink-3 text-xs" title={new Date(item.createdAt).toLocaleString()}>
+                {relativeTime(item.createdAt)}
+              </p>
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }

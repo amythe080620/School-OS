@@ -86,8 +86,8 @@ function StudentReport() {
   ];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">Student Report</h1>
+    <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">Student Report</h1>
       <Input
         aria-label="Search Students"
         value={search}
@@ -98,7 +98,10 @@ function StudentReport() {
         placeholder="Search by name or admission number…"
       />
       {error ? (
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       ) : (

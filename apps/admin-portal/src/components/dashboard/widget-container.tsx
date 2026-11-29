@@ -4,17 +4,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 /**
  * Dashboard Cards Container / Widget Area (Task 1.10). A generic grid
- * container - no business widget is fabricated to fill it
- * ("Do NOT implement business widgets"). Renders Empty Widget State by
- * default; a future module registers real widgets here once one exists.
+ * container; renders the Empty Widget State when given no widgets.
  */
 export function WidgetContainer({ widgets = [] }: { widgets?: ReactNode[] }) {
   if (widgets.length === 0) {
-    return (
-      <Card>
-        <EmptyWidgetState />
-      </Card>
-    );
+    return <EmptyWidgetState />;
   }
 
   return (
@@ -26,7 +20,7 @@ export function WidgetContainer({ widgets = [] }: { widgets?: ReactNode[] }) {
   );
 }
 
-/** Empty Widget State (Task 1.10's explicit requirement) - reuses the canonical EmptyState per its own documented principle. */
+/** Empty Widget State (Task 1.10's explicit requirement) - reuses the canonical EmptyState. */
 export function EmptyWidgetState() {
   return (
     <EmptyState

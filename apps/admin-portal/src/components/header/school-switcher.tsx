@@ -1,22 +1,15 @@
 "use client";
 
 import { useAuth } from "@school-os/api-client";
+import { IconSchool } from "@/components/ui/icons";
 
 /**
- * School Switcher (Task 1.10's "Organization Switcher" - "Organization"
- * and "School" are the same entity per the Task 1.6 architecture
- * resolution, so this is named for the actual locked term). Visible only
- * to Super Admin (03_DATABASE_ARCHITECTURE.md Section 5.4's cross-tenant
- * visibility being exclusive to that role) - an ordinary School-scoped
- * user belongs to exactly one School and has nothing to switch between.
- *
- * Honestly not wired to real data: listing every School the platform has
- * onboarded is exactly what the (explicitly excluded) School Management
- * module's own listing endpoint would provide - building a one-off
- * `/v1/schools` endpoint here to feed this dropdown would be building
- * that module's API surface through the back door. This component is
- * the complete, correct UI shell; it activates the moment that endpoint
- * exists, with no further UI work needed.
+ * School scope indicator (Task 1.10's "Organization Switcher"). Visible
+ * only to Super Admin, whose session spans every School. Shown as a scope
+ * chip rather than a dropdown: the API resolves tenant context from the
+ * session itself, so there is no "act as School X" switch to offer yet -
+ * the chip honestly communicates the current scope instead of rendering
+ * a disabled control.
  */
 export function SchoolSwitcher() {
   const { state } = useAuth();
@@ -26,14 +19,16 @@ export function SchoolSwitcher() {
   }
 
   return (
-    <button
-      type="button"
-      disabled
-      title="School switching will be available once School Management is built"
-      className="hidden min-h-11 items-center gap-2 rounded-md border border-neutral-200 px-3 py-2 text-sm text-neutral-400 sm:flex"
+    <span
+      title="You are viewing data across every School on the platform"
+      className="border-line bg-surface-2 text-ink-2 hidden h-10 items-center gap-2 rounded-xl border px-3 text-xs font-semibold 2xl:flex"
     >
-      🏫 All Schools
-      <span aria-hidden="true">▾</span>
-    </button>
+      <span className="relative flex h-2 w-2">
+        <span className="bg-success absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" />
+        <span className="bg-success relative inline-flex h-2 w-2 rounded-full" />
+      </span>
+      <IconSchool size={15} className="text-ink-3" />
+      All schools
+    </span>
   );
 }

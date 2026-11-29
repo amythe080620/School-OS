@@ -83,19 +83,22 @@ function EditSectionForm({ id }: { id: string }) {
 
   if (!loaded) {
     return (
-      <div className="mx-auto max-w-lg p-4 py-8">
+      <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-lg p-4 py-8">
-      <h1 className="mb-6 text-xl font-semibold text-neutral-900">Edit Section</h1>
+    <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title mb-6">Edit Section</h1>
       <Card>
         <Form onSubmit={handleSubmit}>
           {formError && (
-            <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+            >
               {formError}
             </p>
           )}

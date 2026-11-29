@@ -75,7 +75,10 @@ function SchoolSettingsContent({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-lg p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -84,18 +87,18 @@ function SchoolSettingsContent({ id }: { id: string }) {
 
   if (!settings) {
     return (
-      <div className="mx-auto max-w-lg p-4 py-8">
+      <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">School Settings</h1>
+    <div className="mx-auto max-w-lg space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">School Settings</h1>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Regional</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Regional</h2>
         <div className="space-y-4">
           <div>
             <Label htmlFor="timezone">Time zone</Label>
@@ -150,7 +153,7 @@ function SchoolSettingsContent({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Academic Year</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Academic Year</h2>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label htmlFor="academicYearStartMonth">Starts</Label>

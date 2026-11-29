@@ -55,7 +55,7 @@ export default function InvoiceListPage() {
       render: (row) => (
         <Link
           href={`/finance/invoices/${row.id}`}
-          className="font-medium text-neutral-900 underline"
+          className="text-brand-ink font-semibold hover:underline"
         >
           {row.invoiceNumber}
         </Link>
@@ -67,7 +67,9 @@ export default function InvoiceListPage() {
       key: "status",
       header: "Status",
       render: (row) => (
-        <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_STYLES[row.status] ?? ""}`}>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[row.status] ?? ""}`}
+        >
           {row.status.replace("_", " ")}
         </span>
       ),
@@ -76,9 +78,9 @@ export default function InvoiceListPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6 p-4 py-8">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Invoices</h1>
+          <h1 className="page-title">Invoices</h1>
           <div className="flex gap-2">
             <PermissionGuard permission="payment:create">
               <Link href="/finance/payments/new">
@@ -98,7 +100,10 @@ export default function InvoiceListPage() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+          >
             {error}
           </p>
         ) : (

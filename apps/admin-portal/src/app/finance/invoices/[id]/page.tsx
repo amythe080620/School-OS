@@ -79,7 +79,10 @@ function InvoiceDetail({ id }: { id: string }) {
   if (error && !invoiceRow) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -88,7 +91,7 @@ function InvoiceDetail({ id }: { id: string }) {
 
   if (!invoiceRow) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
@@ -98,13 +101,11 @@ function InvoiceDetail({ id }: { id: string }) {
   const outstanding = Number(invoiceRow.amount) - totalPaid;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">
-          Invoice {invoiceRow.invoiceNumber}
-        </h1>
+        <h1 className="page-title">Invoice {invoiceRow.invoiceNumber}</h1>
         <span
-          className={`rounded-full px-2 py-0.5 text-xs ${STATUS_STYLES[invoiceRow.status] ?? ""}`}
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[invoiceRow.status] ?? ""}`}
         >
           {invoiceRow.status.replace("_", " ")}
         </span>
@@ -142,7 +143,9 @@ function InvoiceDetail({ id }: { id: string }) {
       )}
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Payment History</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">
+          Payment History
+        </h2>
         {payments.length === 0 ? (
           <p className="text-sm text-neutral-500">No Payments recorded yet.</p>
         ) : (

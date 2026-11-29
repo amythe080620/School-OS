@@ -64,7 +64,10 @@ function SessionsContent() {
   if (loadError) {
     return (
       <div className="mx-auto max-w-lg p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {loadError}
         </p>
       </div>
@@ -72,11 +75,14 @@ function SessionsContent() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">Active Sessions</h1>
+    <div className="mx-auto max-w-lg space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">Active Sessions</h1>
 
       {terminateError && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+        >
           {terminateError}
         </p>
       )}

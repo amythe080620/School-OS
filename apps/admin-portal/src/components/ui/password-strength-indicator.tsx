@@ -4,13 +4,9 @@
  * Password Strength Indicator (Task 1.9).
  *
  * Purely client-side, real-time UX feedback (05_UI_UX_DESIGN_SYSTEM.md
- * Section 18's Input Validation UX: "the earliest possible signal").
- * The actual, authoritative minimum (12 characters,
+ * Section 18). The authoritative minimum (12 characters,
  * 09_SECURITY_GUIDE.md Section 9) is enforced server-side by Zod schemas
- * (packages/shared-validation) regardless of what this component
- * displays - this is feedback, not the security boundary, the same
- * client-vs-server distinction already established for RequireAuth/
- * RequirePermissionPage in Tasks 1.7-1.8.
+ * regardless of what this component displays.
  */
 
 export type PasswordStrength = "too-short" | "weak" | "fair" | "strong";
@@ -37,33 +33,39 @@ const STRENGTH_LABEL: Record<PasswordStrength, string> = {
   strong: "Strong",
 };
 
-const STRENGTH_COLOR: Record<PasswordStrength, string> = {
-  "too-short": "bg-red-500",
-  weak: "bg-red-500",
-  fair: "bg-amber-500",
-  strong: "bg-green-600",
+const STRENGTH_SEGMENTS: Record<PasswordStrength, number> = {
+  "too-short": 1,
+  weak: 1,
+  fair: 2,
+  strong: 4,
 };
 
-const STRENGTH_WIDTH: Record<PasswordStrength, string> = {
-  "too-short": "w-1/4",
-  weak: "w-1/4",
-  fair: "w-2/4",
-  strong: "w-full",
+const STRENGTH_COLOR: Record<PasswordStrength, string> = {
+  "too-short": "bg-danger",
+  weak: "bg-danger",
+  fair: "bg-warning",
+  strong: "bg-success",
 };
 
 export function PasswordStrengthIndicator({ password }: { password: string }) {
   if (!password) return null;
 
   const strength = evaluatePasswordStrength(password);
+  const filled = STRENGTH_SEGMENTS[strength];
 
   return (
-    <div className="mt-2" aria-live="polite">
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
-        <div
-          className={`h-full rounded-full transition-all ${STRENGTH_COLOR[strength]} ${STRENGTH_WIDTH[strength]}`}
-        />
+    <div className="mt-2.5" aria-live="polite">
+      <div className="grid grid-cols-4 gap-1.5">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className={`h-1.5 rounded-full transition-colors duration-300 ${
+              i < filled ? STRENGTH_COLOR[strength] : "bg-surface-3"
+            }`}
+          />
+        ))}
       </div>
-      <p className="mt-1 text-xs text-neutral-600">{STRENGTH_LABEL[strength]}</p>
+      <p className="text-ink-2 mt-1.5 text-xs font-medium">{STRENGTH_LABEL[strength]}</p>
     </div>
   );
 }

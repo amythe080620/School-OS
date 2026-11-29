@@ -51,7 +51,7 @@ export default function UserListPage() {
       key: "fullName",
       header: "Name",
       render: (row) => (
-        <Link href={`/users/${row.id}`} className="font-medium text-neutral-900 underline">
+        <Link href={`/users/${row.id}`} className="text-brand-ink font-semibold hover:underline">
           {row.fullName}
         </Link>
       ),
@@ -62,7 +62,7 @@ export default function UserListPage() {
       header: "Status",
       render: (row) => (
         <span
-          className={`rounded-full px-2 py-0.5 text-xs ${
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             row.isDeleted ? "bg-neutral-100 text-neutral-700" : "bg-green-100 text-green-800"
           }`}
         >
@@ -74,9 +74,9 @@ export default function UserListPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-5xl space-y-6 p-4 py-8">
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Users</h1>
+          <h1 className="page-title">Users</h1>
           <PermissionGuard permission="user:create">
             <Link href="/users/new">
               <Button type="button" className="w-auto">
@@ -106,7 +106,10 @@ export default function UserListPage() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+          >
             {error}
           </p>
         ) : (

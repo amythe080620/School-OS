@@ -144,7 +144,10 @@ function SubjectDetails({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -153,16 +156,16 @@ function SubjectDetails({ id }: { id: string }) {
 
   if (!subject) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">{subject.name}</h1>
+        <h1 className="page-title">{subject.name}</h1>
         <PermissionGuard permission="subject:update">
           <Link href={`/subjects/${id}/edit`}>
             <Button type="button" variant="secondary" className="w-auto">
@@ -196,11 +199,14 @@ function SubjectDetails({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">
           Branch &amp; Session Availability
         </h2>
         {availabilityError && (
-          <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger mb-3 rounded-xl border p-3 text-sm"
+          >
             {availabilityError}
           </p>
         )}
@@ -214,7 +220,7 @@ function SubjectDetails({ id }: { id: string }) {
             {availability.map((a) => (
               <li
                 key={a.id}
-                className="flex items-center justify-between rounded-md border border-neutral-200 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg border border-neutral-200 px-3 py-2 text-sm"
               >
                 <span>
                   {branchName(a.branchId)} — {sessionName(a.academicSessionId)}

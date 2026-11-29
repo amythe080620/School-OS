@@ -59,7 +59,7 @@ export default function BranchListPage() {
       key: "name",
       header: "Name",
       render: (row) => (
-        <Link href={`/branches/${row.id}`} className="font-medium text-neutral-900 underline">
+        <Link href={`/branches/${row.id}`} className="text-brand-ink font-semibold hover:underline">
           {row.name}
         </Link>
       ),
@@ -70,7 +70,7 @@ export default function BranchListPage() {
       header: "Status",
       render: (row) => (
         <span
-          className={`rounded-full px-2 py-0.5 text-xs ${
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             row.isDeleted
               ? "bg-neutral-100 text-neutral-700"
               : row.status === "active"
@@ -91,9 +91,9 @@ export default function BranchListPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-5xl space-y-6 p-4 py-8">
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Branches</h1>
+          <h1 className="page-title">Branches</h1>
           <PermissionGuard permission="branch:create">
             <Link href="/branches/new">
               <Button type="button" className="w-auto">
@@ -133,7 +133,10 @@ export default function BranchListPage() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+          >
             {error}
           </p>
         ) : (

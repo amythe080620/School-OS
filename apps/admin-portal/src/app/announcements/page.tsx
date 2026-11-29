@@ -51,7 +51,10 @@ export default function AnnouncementListPage() {
       key: "title",
       header: "Title",
       render: (row) => (
-        <Link href={`/announcements/${row.id}`} className="font-medium text-neutral-900 underline">
+        <Link
+          href={`/announcements/${row.id}`}
+          className="text-brand-ink font-semibold hover:underline"
+        >
           {row.title}
         </Link>
       ),
@@ -66,9 +69,9 @@ export default function AnnouncementListPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6 p-4 py-8">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Announcements</h1>
+          <h1 className="page-title">Announcements</h1>
           <PermissionGuard permission="announcement:create">
             <Link href="/announcements/new">
               <Button type="button" className="w-auto">
@@ -79,7 +82,10 @@ export default function AnnouncementListPage() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+          >
             {error}
           </p>
         ) : (

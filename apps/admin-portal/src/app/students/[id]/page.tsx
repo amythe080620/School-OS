@@ -113,7 +113,10 @@ function StudentDetails({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -122,16 +125,16 @@ function StudentDetails({ id }: { id: string }) {
 
   if (!student) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">
+        <h1 className="page-title">
           {student.firstName} {student.lastName}
         </h1>
         <PermissionGuard permission="student:update">
@@ -144,7 +147,10 @@ function StudentDetails({ id }: { id: string }) {
       </div>
 
       {uploadError && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+        >
           {uploadError}
         </p>
       )}
@@ -157,7 +163,7 @@ function StudentDetails({ id }: { id: string }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => void handlePhotoChange(e)}
-              className="block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-md file:border-0 file:bg-neutral-900 file:px-4 file:py-2 file:text-sm file:text-white"
+              className="file:bg-brand block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-lg file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
             />
           </label>
         </PermissionGuard>
@@ -196,13 +202,13 @@ function StudentDetails({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Documents</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Documents</h2>
         {documents.length === 0 ? (
           <EmptyState title="No documents uploaded yet" />
         ) : (
           <ul className="mb-4 space-y-2">
             {documents.map((d) => (
-              <li key={d.id} className="rounded-md border border-neutral-200 px-3 py-2 text-sm">
+              <li key={d.id} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm">
                 {d.documentType ?? "Document"} — {new Date(d.createdAt).toLocaleDateString()}
               </li>
             ))}
@@ -215,7 +221,7 @@ function StudentDetails({ id }: { id: string }) {
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
               onChange={(e) => void handleDocumentChange(e)}
-              className="block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-md file:border-0 file:bg-neutral-900 file:px-4 file:py-2 file:text-sm file:text-white"
+              className="file:bg-brand block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-lg file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
             />
           </label>
         </PermissionGuard>

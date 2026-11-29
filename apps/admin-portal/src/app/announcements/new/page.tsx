@@ -73,12 +73,15 @@ function CreateAnnouncementForm() {
   }
 
   return (
-    <div className="mx-auto max-w-lg p-4 py-8">
-      <h1 className="mb-6 text-xl font-semibold text-neutral-900">New Announcement</h1>
+    <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title mb-6">New Announcement</h1>
       <Card>
         <Form onSubmit={handleSubmit}>
           {formError && (
-            <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+            >
               {formError}
             </p>
           )}
@@ -94,7 +97,7 @@ function CreateAnnouncementForm() {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={6}
-              className="min-h-32 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+              className="min-h-32 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
             />
             <FieldError id="body-error" message={fieldErrors.body} />
           </FormField>
@@ -108,7 +111,7 @@ function CreateAnnouncementForm() {
                   onClick={() => toggleRole(opt.value)}
                   className={`min-h-11 rounded-full px-3 text-sm ${
                     audienceRoles.includes(opt.value)
-                      ? "bg-neutral-900 text-white"
+                      ? "bg-brand text-white"
                       : "border border-neutral-300 text-neutral-700"
                   }`}
                 >

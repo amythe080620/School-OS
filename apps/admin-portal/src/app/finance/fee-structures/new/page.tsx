@@ -113,12 +113,15 @@ function CreateFeeStructureForm() {
   }
 
   return (
-    <div className="mx-auto max-w-lg p-4 py-8">
-      <h1 className="mb-6 text-xl font-semibold text-neutral-900">New Fee Structure</h1>
+    <div className="mx-auto max-w-lg px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title mb-6">New Fee Structure</h1>
       <Card>
         <Form onSubmit={handleSubmit}>
           {formError && (
-            <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+            >
               {formError}
             </p>
           )}
@@ -191,7 +194,7 @@ function CreateFeeStructureForm() {
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
-                    className="min-h-11 min-w-11 rounded-md border border-neutral-300 text-neutral-600"
+                    className="min-h-11 min-w-11 rounded-lg border border-neutral-300 text-neutral-600"
                   >
                     ✕
                   </button>

@@ -6,16 +6,10 @@ import { cn } from "@/lib/utils";
 /**
  * Dialog (Task 1.10, 05_UI_UX_DESIGN_SYSTEM.md Section 25).
  *
- * Built on the native HTML <dialog> element rather than a custom
- * div-based modal or a new dependency (DEC-007 selected shadcn/ui, which
- * is typically Radix-based, but @radix-ui is not yet an installed
- * dependency and adding one is a decision better made deliberately, not
- * as a side effect of this task). <dialog showModal()> provides real
- * accessibility for free: automatic focus trapping, Escape-to-close,
- * ::backdrop styling, and correct aria semantics - satisfying
- * 05_UI_UX_DESIGN_SYSTEM.md Section 34's Keyboard Navigation and
- * Section 25's Dialog requirements without reimplementing focus-trap
- * logic by hand.
+ * Built on the native HTML <dialog> element: showModal() provides focus
+ * trapping, Escape-to-close, ::backdrop and correct aria semantics for
+ * free (Section 34). Styling: THERAY elevated sheet - 24px radius,
+ * blurred backdrop, entrance animation (globals.css .ui-dialog).
  */
 export function Dialog({
   open,
@@ -48,11 +42,10 @@ export function Dialog({
       onCancel={onClose}
       aria-labelledby="dialog-title"
       className={cn(
-        "w-[calc(100%-2rem)] max-w-md rounded-lg border border-neutral-200 bg-white p-6 shadow-lg",
-        "backdrop:bg-black/40",
+        "ui-dialog border-line bg-elevated text-ink shadow-pop m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border p-6 sm:p-7",
       )}
     >
-      <h2 id="dialog-title" className="mb-4 text-base font-semibold text-neutral-900">
+      <h2 id="dialog-title" className="text-ink mb-3 text-lg font-extrabold tracking-tight">
         {title}
       </h2>
       {children}

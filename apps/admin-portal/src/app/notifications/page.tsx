@@ -108,9 +108,9 @@ function NotificationCenter() {
   ];
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">Notifications</h1>
+        <h1 className="page-title">Notifications</h1>
         <Select
           aria-label="Filter"
           value={unreadOnly ? "unread" : "all"}
@@ -123,7 +123,10 @@ function NotificationCenter() {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       ) : (

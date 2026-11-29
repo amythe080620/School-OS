@@ -2,48 +2,68 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import {
+  IconBell,
+  IconDashboard,
+  IconGraduation,
+  IconPresentation,
+  IconUser,
+} from "@/components/ui/icons";
+import { findActiveHref } from "./nav-config";
 
 /**
  * Mobile Bottom Navigation (Task 1.10, 05_UI_UX_DESIGN_SYSTEM.md
  * Section 20: "the primary navigation mechanism at Compact tier").
- * Hidden at lg: and above, where Sidebar (navigation/sidebar.tsx) takes
- * over - the two are mutually exclusive by breakpoint, never both visible
- * (Section 6's fixed navigation-per-tier principle).
- *
- * A small, fixed set of top-level destinations only (Section 20: "never
- * used for more items than can be comfortably distinguished and reached
- * with one hand") - the same minimal set as Sidebar's NAV_ITEMS, kept in
- * sync manually since Task 1.10 has too few real destinations yet to
- * justify extracting a shared config (YAGNI - the moment a third
- * navigation surface needs this list, extraction becomes worthwhile).
+ * Hidden at lg: and above, where the Sidebar takes over. A small, fixed
+ * set of thumb-reachable destinations (every other screen lives in the
+ * Mobile Drawer); none of these need a permission gate.
  */
 const BOTTOM_NAV_ITEMS = [
-  { label: "Home", href: "/dashboard", icon: "🏠" },
-  { label: "Account", href: "/account", icon: "👤" },
-  { label: "Sessions", href: "/account/sessions", icon: "💻" },
+  { label: "Home", href: "/dashboard", icon: IconDashboard },
+  { label: "Students", href: "/students", icon: IconGraduation },
+  { label: "Teachers", href: "/teachers", icon: IconPresentation },
+  { label: "Alerts", href: "/notifications", icon: IconBell },
+  { label: "Account", href: "/account", icon: IconUser },
 ];
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const activeHref = findActiveHref(pathname);
 
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-neutral-200 bg-white lg:hidden"
+      className="glass border-line fixed inset-x-0 bottom-0 z-40 flex border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {BOTTOM_NAV_ITEMS.map((item) => {
-        const isActive = pathname === item.href;
+        const Icon = item.icon;
+        const isActive =
+          activeHref === item.href ||
+          (item.href === "/account" && activeHref?.startsWith("/account/") === true);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={isActive ? "page" : undefined}
-            className={`flex min-h-11 flex-1 flex-col items-center gap-0.5 py-2 text-xs ${
-              isActive ? "text-neutral-900" : "text-neutral-500"
-            }`}
+            className={cn(
+              "relative flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors",
+              isActive ? "text-brand-ink" : "text-ink-3",
+            )}
           >
-            <span aria-hidden="true" className="text-base">
-              {item.icon}
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="bg-brand-gradient absolute top-0 h-[3px] w-10 rounded-b-full"
+              />
+            )}
+            <span
+              className={cn(
+                "flex h-8 w-12 items-center justify-center rounded-full transition-colors",
+                isActive && "bg-brand-soft",
+              )}
+            >
+              <Icon size={20} />
             </span>
             {item.label}
           </Link>

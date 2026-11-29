@@ -119,7 +119,10 @@ function ExamDetail({ id }: { id: string }) {
   if (error && !examRow) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -128,15 +131,15 @@ function ExamDetail({ id }: { id: string }) {
 
   if (!examRow) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">{examRow.name}</h1>
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">{examRow.name}</h1>
 
       <Card>
         <dl className="grid grid-cols-2 gap-4">
@@ -160,9 +163,12 @@ function ExamDetail({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Results</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Results</h2>
         {error && (
-          <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger mb-3 rounded-xl border p-3 text-sm"
+          >
             {error}
           </p>
         )}

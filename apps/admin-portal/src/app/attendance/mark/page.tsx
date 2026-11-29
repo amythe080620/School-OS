@@ -214,13 +214,16 @@ function MarkAttendanceForm() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">Mark Attendance</h1>
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">Mark Attendance</h1>
 
       <Card>
         <Form onSubmit={handleSubmit}>
           {formError && (
-            <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+            >
               {formError}
             </p>
           )}
@@ -322,27 +325,27 @@ function MarkAttendanceForm() {
           {roster.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-medium text-neutral-900">
+                <h2 className="text-base font-bold tracking-tight text-neutral-900">
                   Students ({roster.length})
                 </h2>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => markAll("present")}
-                    className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm"
+                    className="min-h-11 rounded-lg border border-neutral-300 px-3 text-sm"
                   >
                     Mark all Present
                   </button>
                   <button
                     type="button"
                     onClick={() => markAll("absent")}
-                    className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm"
+                    className="min-h-11 rounded-lg border border-neutral-300 px-3 text-sm"
                   >
                     Mark all Absent
                   </button>
                 </div>
               </div>
-              <ul className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
+              <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200">
                 {roster.map((s) => (
                   <li
                     key={s.id}
@@ -358,13 +361,13 @@ function MarkAttendanceForm() {
                           key={opt.value}
                           type="button"
                           onClick={() => setStudentStatus(s.id, opt.value)}
-                          className={`min-h-11 rounded-md px-3 text-xs font-medium ${
+                          className={`min-h-11 rounded-lg px-3 text-xs font-medium ${
                             statuses[s.id] === opt.value
                               ? opt.value === "present"
                                 ? "bg-green-600 text-white"
                                 : opt.value === "absent"
                                   ? "bg-red-600 text-white"
-                                  : "bg-neutral-900 text-white"
+                                  : "bg-brand text-white"
                               : "border border-neutral-300 text-neutral-700"
                           }`}
                         >

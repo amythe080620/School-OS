@@ -4,12 +4,9 @@ import { Dialog } from "./dialog";
 import { Button } from "./button";
 
 /**
- * Confirmation Dialog (Task 1.10) — the standard pattern already used
- * conceptually in 05_UI_UX_DESIGN_SYSTEM.md Section 16 ("destructive
- * actions... paired with a confirmation step"), now a reusable component
- * instead of a one-off per-screen implementation. Sessions' "End session"
- * action (Task 1.9) is a natural first consumer for a future refinement,
- * not retrofitted here per "never rewrite completed work."
+ * Confirmation Dialog (Task 1.10) — the standard "destructive actions are
+ * paired with a confirmation step" pattern (05_UI_UX_DESIGN_SYSTEM.md
+ * Section 16), as a reusable component.
  */
 export function ConfirmationDialog({
   open,
@@ -32,8 +29,8 @@ export function ConfirmationDialog({
 }) {
   return (
     <Dialog open={open} onClose={onClose} title={title}>
-      <p className="mb-6 text-sm text-neutral-600">{message}</p>
-      <div className="flex gap-2">
+      <p className="text-ink-2 mb-6 text-sm leading-relaxed">{message}</p>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row">
         <Button type="button" variant="secondary" onClick={onClose} disabled={isConfirming}>
           Cancel
         </Button>

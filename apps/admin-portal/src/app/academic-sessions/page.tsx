@@ -68,7 +68,7 @@ export default function AcademicSessionListPage() {
       render: (row) => (
         <Link
           href={`/academic-sessions/${row.id}`}
-          className="font-medium text-neutral-900 underline"
+          className="text-brand-ink font-semibold hover:underline"
         >
           {row.name}
         </Link>
@@ -85,7 +85,7 @@ export default function AcademicSessionListPage() {
       header: "Status",
       render: (row) => (
         <span
-          className={`rounded-full px-2 py-0.5 text-xs ${
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             row.isDeleted
               ? "bg-neutral-100 text-neutral-700"
               : row.status === "active"
@@ -103,9 +103,9 @@ export default function AcademicSessionListPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-5xl space-y-6 p-4 py-8">
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Academic Sessions</h1>
+          <h1 className="page-title">Academic Sessions</h1>
           <PermissionGuard permission="academic_session:create">
             <Link href="/academic-sessions/new">
               <Button type="button" className="w-auto">
@@ -143,7 +143,10 @@ export default function AcademicSessionListPage() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+          >
             {error}
           </p>
         ) : (

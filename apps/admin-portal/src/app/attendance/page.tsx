@@ -51,7 +51,10 @@ export default function AttendanceListPage() {
       key: "attendanceDate",
       header: "Date",
       render: (row) => (
-        <Link href={`/attendance/${row.id}`} className="font-medium text-neutral-900 underline">
+        <Link
+          href={`/attendance/${row.id}`}
+          className="text-brand-ink font-semibold hover:underline"
+        >
           {row.attendanceDate}
         </Link>
       ),
@@ -61,7 +64,7 @@ export default function AttendanceListPage() {
       header: "Status",
       render: (row) => (
         <span
-          className={`rounded-full px-2 py-0.5 text-xs ${
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             row.isDeleted ? "bg-neutral-100 text-neutral-700" : "bg-green-100 text-green-800"
           }`}
         >
@@ -73,9 +76,9 @@ export default function AttendanceListPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6 p-4 py-8">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Attendance</h1>
+          <h1 className="page-title">Attendance</h1>
           <PermissionGuard permission="attendance:create">
             <Link href="/attendance/mark">
               <Button type="button" className="w-auto">
@@ -86,7 +89,10 @@ export default function AttendanceListPage() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+          >
             {error}
           </p>
         ) : (

@@ -46,7 +46,7 @@ export default function HomeworkListPage() {
       key: "title",
       header: "Title",
       render: (row) => (
-        <Link href={`/homework/${row.id}`} className="font-medium text-neutral-900 underline">
+        <Link href={`/homework/${row.id}`} className="text-brand-ink font-semibold hover:underline">
           {row.title}
         </Link>
       ),
@@ -57,9 +57,9 @@ export default function HomeworkListPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6 p-4 py-8">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Homework</h1>
+          <h1 className="page-title">Homework</h1>
           <PermissionGuard permission="homework:create">
             <Link href="/homework/new">
               <Button type="button" className="w-auto">
@@ -70,7 +70,10 @@ export default function HomeworkListPage() {
         </div>
 
         {error ? (
-          <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+          >
             {error}
           </p>
         ) : (

@@ -1,12 +1,10 @@
 import { Button } from "./button";
+import { IconChevronLeft, IconChevronRight } from "./icons";
 
 /**
- * Pagination (Task 1.10) — the UI counterpart to the pagination contract
- * already fixed server-side in 04_API_STANDARDS.md Section 10. Purely
- * presentational/controlled: the parent screen owns the current page
- * state and API call, this component only renders controls and reports
- * intent via onPageChange - consistent with every other component in
- * this file being a stateless UI primitive.
+ * Pagination (Task 1.10) — the UI counterpart to the server-side
+ * pagination contract (04_API_STANDARDS.md Section 10). Purely
+ * presentational/controlled: the parent owns page state and the API call.
  */
 export function Pagination({
   page,
@@ -24,23 +22,26 @@ export function Pagination({
       <Button
         type="button"
         variant="secondary"
-        className="w-auto"
+        className="w-auto px-3.5"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
+        <IconChevronLeft size={16} />
         Previous
       </Button>
-      <span className="text-sm text-neutral-600" aria-live="polite">
-        Page {page} of {totalPages}
+      <span className="tabular text-ink-2 text-sm" aria-live="polite">
+        Page <span className="text-ink font-bold">{page}</span> of{" "}
+        <span className="text-ink font-bold">{totalPages}</span>
       </span>
       <Button
         type="button"
         variant="secondary"
-        className="w-auto"
+        className="w-auto px-3.5"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       >
         Next
+        <IconChevronRight size={16} />
       </Button>
     </nav>
   );

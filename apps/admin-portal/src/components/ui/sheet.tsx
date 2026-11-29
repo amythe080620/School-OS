@@ -2,20 +2,13 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { IconX } from "./icons";
 
 /**
- * Sheet / Drawer (Task 1.10, 05_UI_UX_DESIGN_SYSTEM.md Section 21:
- * "Drawers (bottom sheets at Compact tier, side panels at larger tiers)
- * are used for supplementary content or medium-complexity actions that
- * benefit from retaining context of the underlying screen"). Same native
- * <dialog>-based accessibility foundation as Dialog (dialog.tsx) - only
- * the positioning/animation differs, via responsive Tailwind classes
- * (bottom-anchored + full-width at Compact, right-anchored + fixed-width
- * at Expanded/Large per 05_UI_UX_DESIGN_SYSTEM.md Section 3's tiers).
- *
- * This IS the Mobile "Slide Drawer" navigation requirement (Task 1.10) -
- * the navigation drawer (navigation/mobile-drawer.tsx) is built on this
- * same primitive, not a separate implementation.
+ * Sheet / Drawer (Task 1.10, 05_UI_UX_DESIGN_SYSTEM.md Section 21).
+ * Same native <dialog>-based accessibility foundation as Dialog - only
+ * positioning/animation differ: bottom sheet at Compact tier, side panel
+ * at larger tiers. The Mobile navigation drawer is built on this.
  */
 export function Sheet({
   open,
@@ -45,9 +38,10 @@ export function Sheet({
 
   const positionClasses = {
     bottom:
-      "inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-lg rounded-b-none sm:inset-y-0 sm:left-auto sm:right-0 sm:top-0 sm:h-full sm:w-80 sm:rounded-none",
-    left: "inset-y-0 left-0 top-0 m-0 h-full w-72 max-w-[85vw] rounded-none",
-    right: "inset-y-0 right-0 left-auto top-0 m-0 h-full w-72 max-w-[85vw] rounded-none",
+      "ui-sheet-bottom inset-x-0 bottom-0 top-auto m-0 max-h-[85vh] w-full max-w-none rounded-t-3xl sm:inset-y-0 sm:left-auto sm:right-0 sm:top-0 sm:h-full sm:max-h-none sm:w-96 sm:rounded-none",
+    left: "ui-sheet-left inset-y-0 left-0 top-0 m-0 h-full max-h-none w-80 max-w-[86vw] rounded-r-3xl",
+    right:
+      "ui-sheet-right inset-y-0 right-0 left-auto top-0 m-0 h-full max-h-none w-96 max-w-[90vw] rounded-l-3xl",
   }[side];
 
   return (
@@ -57,21 +51,21 @@ export function Sheet({
       onCancel={onClose}
       aria-labelledby="sheet-title"
       className={cn(
-        "fixed border border-neutral-200 bg-white p-6 shadow-lg backdrop:bg-black/40",
+        "ui-sheet border-line bg-rail text-ink shadow-pop fixed overflow-y-auto border p-5",
         positionClasses,
       )}
     >
       <div className="mb-4 flex items-center justify-between">
-        <h2 id="sheet-title" className="text-base font-semibold text-neutral-900">
+        <h2 id="sheet-title" className="text-ink text-base font-extrabold tracking-tight">
           {title}
         </h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="min-h-11 min-w-11 rounded-md text-neutral-500 hover:bg-neutral-100"
+          className="text-ink-3 hover:bg-surface-3 hover:text-ink flex h-10 w-10 items-center justify-center rounded-xl transition"
         >
-          ✕
+          <IconX size={18} />
         </button>
       </div>
       {children}

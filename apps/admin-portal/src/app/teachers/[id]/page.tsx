@@ -154,7 +154,10 @@ function TeacherDetails({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -163,16 +166,16 @@ function TeacherDetails({ id }: { id: string }) {
 
   if (!teacher) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">{teacher.fullName}</h1>
+        <h1 className="page-title">{teacher.fullName}</h1>
         <PermissionGuard permission="teacher:update">
           <Link href={`/teachers/${id}/edit`}>
             <Button type="button" variant="secondary" className="w-auto">
@@ -190,7 +193,7 @@ function TeacherDetails({ id }: { id: string }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => void handlePhotoChange(e)}
-              className="block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-md file:border-0 file:bg-neutral-900 file:px-4 file:py-2 file:text-sm file:text-white"
+              className="file:bg-brand block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-lg file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
             />
           </label>
         </PermissionGuard>
@@ -233,9 +236,14 @@ function TeacherDetails({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Subjects Taught</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">
+          Subjects Taught
+        </h2>
         {mappingError && (
-          <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger mb-3 rounded-xl border p-3 text-sm"
+          >
             {mappingError}
           </p>
         )}
@@ -249,7 +257,7 @@ function TeacherDetails({ id }: { id: string }) {
             {mappings.map((m) => (
               <li
                 key={m.id}
-                className="flex items-center justify-between rounded-md border border-neutral-200 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg border border-neutral-200 px-3 py-2 text-sm"
               >
                 <span>
                   {subjectName(m.subjectId)} — {sessionName(m.academicSessionId)}

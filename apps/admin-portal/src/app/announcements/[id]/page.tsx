@@ -69,7 +69,10 @@ function AnnouncementDetail({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -78,15 +81,15 @@ function AnnouncementDetail({ id }: { id: string }) {
 
   if (!announcementRow) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">{announcementRow.title}</h1>
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">{announcementRow.title}</h1>
 
       <Card>
         <p className="text-sm whitespace-pre-wrap text-neutral-700">{announcementRow.body}</p>

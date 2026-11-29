@@ -118,7 +118,10 @@ function AttendanceSessionDetail({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -127,7 +130,7 @@ function AttendanceSessionDetail({ id }: { id: string }) {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
@@ -136,11 +139,9 @@ function AttendanceSessionDetail({ id }: { id: string }) {
   const presentCount = records.filter((r) => r.status === "present").length;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">
-          Attendance — {session.attendanceDate}
-        </h1>
+        <h1 className="page-title">Attendance — {session.attendanceDate}</h1>
       </div>
 
       <Card>
@@ -151,7 +152,7 @@ function AttendanceSessionDetail({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Students</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Students</h2>
         <ul className="divide-y divide-neutral-200">
           {records.map((r) => (
             <li
@@ -168,13 +169,13 @@ function AttendanceSessionDetail({ id }: { id: string }) {
                       type="button"
                       disabled={savingId === r.id}
                       onClick={() => void handleRecordStatusChange(r.id, opt.value)}
-                      className={`min-h-11 rounded-md px-3 text-xs font-medium disabled:opacity-50 ${
+                      className={`min-h-11 rounded-lg px-3 text-xs font-medium disabled:opacity-50 ${
                         r.status === opt.value
                           ? opt.value === "present"
                             ? "bg-green-600 text-white"
                             : opt.value === "absent"
                               ? "bg-red-600 text-white"
-                              : "bg-neutral-900 text-white"
+                              : "bg-brand text-white"
                           : "border border-neutral-300 text-neutral-700"
                       }`}
                     >

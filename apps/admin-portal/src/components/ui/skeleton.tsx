@@ -1,14 +1,12 @@
+import { cn } from "@/lib/utils";
+import { BrandMark } from "./brand";
+
 /**
- * Skeleton Loading (Task 1.10) — extracted, reusable version of the
- * inline skeleton pattern already used in Tasks 1.7-1.9's screens (e.g.
- * account/page.tsx's ProfileSkeleton). This is now the canonical version;
- * existing inline skeletons are not retroactively rewritten (per "never
- * rewrite completed work") but every NEW screen uses this component
- * instead of reinventing the pattern (06_DEVELOPMENT_RULES.md Section 18,
- * DRY).
+ * Skeleton Loading (Task 1.10) — the canonical skeleton primitive every
+ * screen uses for initial content load (shimmer on the theme's surface).
  */
 export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
-  return <div className={`animate-pulse rounded bg-neutral-200 ${className}`} />;
+  return <div className={cn("skeleton-shimmer rounded-md", className)} />;
 }
 
 /** A stack of skeleton lines - the common "loading a form/list" shape. */
@@ -16,7 +14,7 @@ export function SkeletonStack({ count = 3 }: { count?: number }) {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }).map((_, i) => (
-        <Skeleton key={i} />
+        <Skeleton key={i} className={i % 3 === 2 ? "h-4 w-2/3" : "h-4 w-full"} />
       ))}
     </div>
   );
@@ -24,18 +22,13 @@ export function SkeletonStack({ count = 3 }: { count?: number }) {
 
 /**
  * Loading spinner — for inline, in-progress states distinct from
- * skeleton placeholders (05_UI_UX_DESIGN_SYSTEM.md Section 27: skeletons
- * for initial content load, a lighter indicator for smaller updates).
+ * skeleton placeholders (05_UI_UX_DESIGN_SYSTEM.md Section 27).
  */
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex items-center gap-2 text-sm text-neutral-600"
-    >
+    <div role="status" aria-live="polite" className="text-ink-2 flex items-center gap-2.5 text-sm">
       <span
-        className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900"
+        className="border-line-strong border-t-brand h-4 w-4 animate-spin rounded-full border-2"
         aria-hidden="true"
       />
       {label}
@@ -43,10 +36,11 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
   );
 }
 
-/** Full-screen loading state - the same shape RequireAuth (Task 1.7) already uses inline, now reusable. */
+/** Full-screen loading state - branded splash used while a session resolves. */
 export function FullScreenLoading() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="bg-canvas flex min-h-screen flex-col items-center justify-center gap-5">
+      <BrandMark size={52} className="animate-pulse rounded-2xl" />
       <Loading />
     </div>
   );

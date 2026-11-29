@@ -165,7 +165,10 @@ function ParentDetails({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -174,16 +177,16 @@ function ParentDetails({ id }: { id: string }) {
 
   if (!parentRecord) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">{parentRecord.fullName}</h1>
+        <h1 className="page-title">{parentRecord.fullName}</h1>
         <PermissionGuard permission="parent:update">
           <Link href={`/parents/${id}/edit`}>
             <Button type="button" variant="secondary" className="w-auto">
@@ -194,7 +197,10 @@ function ParentDetails({ id }: { id: string }) {
       </div>
 
       {uploadError && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-3 text-sm"
+        >
           {uploadError}
         </p>
       )}
@@ -207,7 +213,7 @@ function ParentDetails({ id }: { id: string }) {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => void handlePhotoChange(e)}
-              className="block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-md file:border-0 file:bg-neutral-900 file:px-4 file:py-2 file:text-sm file:text-white"
+              className="file:bg-brand block w-full text-sm text-neutral-700 file:mr-4 file:min-h-11 file:rounded-lg file:border-0 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
             />
           </label>
         </PermissionGuard>
@@ -240,11 +246,14 @@ function ParentDetails({ id }: { id: string }) {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">
           Linked Students (Relationship View)
         </h2>
         {mappingError && (
-          <p role="alert" className="mb-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="border-danger/25 bg-danger-soft text-danger mb-3 rounded-xl border p-3 text-sm"
+          >
             {mappingError}
           </p>
         )}
@@ -256,7 +265,7 @@ function ParentDetails({ id }: { id: string }) {
         ) : (
           <ul className="mb-4 space-y-2">
             {relationships.map((r) => (
-              <li key={r.id} className="rounded-md border border-neutral-200 px-3 py-2 text-sm">
+              <li key={r.id} className="rounded-lg border border-neutral-200 px-3 py-2 text-sm">
                 <div className="font-medium text-neutral-900">
                   {studentNames[r.studentId] ?? r.studentId}
                 </div>

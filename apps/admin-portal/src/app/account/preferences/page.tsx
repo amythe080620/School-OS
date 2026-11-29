@@ -59,7 +59,10 @@ function PreferencesContent() {
   if (loadError) {
     return (
       <div className="mx-auto max-w-lg p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {loadError}
         </p>
       </div>
@@ -69,7 +72,7 @@ function PreferencesContent() {
   if (!preferences) {
     return (
       <div
-        className="mx-auto max-w-lg space-y-4 p-4 py-8"
+        className="mx-auto max-w-lg space-y-4 px-4 py-6 sm:px-6 lg:py-8"
         aria-busy="true"
         aria-label="Loading preferences"
       >
@@ -80,17 +83,17 @@ function PreferencesContent() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 p-4 py-8">
-      <h1 className="text-xl font-semibold text-neutral-900">Preferences</h1>
+    <div className="mx-auto max-w-lg space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="page-title">Preferences</h1>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Appearance</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Appearance</h2>
         <Label htmlFor="theme">Theme</Label>
         <select
           id="theme"
           value={theme}
           onChange={(e) => updateAndPersist({ theme: e.target.value as PreferencesData["theme"] })}
-          className="min-h-11 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="min-h-11 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
         >
           <option value="light">Light</option>
           <option value="dark">Dark</option>
@@ -99,13 +102,13 @@ function PreferencesContent() {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Language</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Language</h2>
         <Label htmlFor="locale">Language</Label>
         <select
           id="locale"
           value={preferences.locale}
           onChange={(e) => updateAndPersist({ locale: e.target.value })}
-          className="min-h-11 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+          className="min-h-11 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
         >
           {/* 05_UI_UX_DESIGN_SYSTEM.md Section 39: Hindi/English/future languages. */}
           <option value="en">English</option>
@@ -114,7 +117,7 @@ function PreferencesContent() {
       </Card>
 
       <Card>
-        <h2 className="mb-4 text-base font-medium text-neutral-900">Notifications</h2>
+        <h2 className="mb-4 text-base font-bold tracking-tight text-neutral-900">Notifications</h2>
         <label className="mb-3 flex items-center gap-2 text-sm text-neutral-700">
           <input
             type="checkbox"

@@ -3,45 +3,49 @@ import { cn } from "@/lib/utils";
 
 /**
  * Table (Task 1.10, 05_UI_UX_DESIGN_SYSTEM.md Section 19). Semantic
- * <table> markup (not divs styled to look like a table) so screen readers
- * announce row/column relationships correctly - Section 34's Accessibility
- * Standards require correct assistive-technology semantics, and a real
- * <table> is the only way to get that for free.
+ * <table> markup so screen readers announce row/column relationships
+ * correctly (Section 34). At Compact tier the wrapper scrolls
+ * horizontally rather than compressing columns unreadably.
  *
- * At Compact tier (05_UI_UX_DESIGN_SYSTEM.md Section 3), the wrapping div
- * scrolls horizontally rather than compressing columns unreadably, per
- * Section 19's explicit guidance - the pinned-identifying-column
- * refinement is a follow-up once a real, wide dataset (e.g., a Student
- * roster) exists to design against.
+ * THERAY ledger styling: bordered card container, uppercase tracked
+ * header labels on a subtle surface, hairline row dividers and a soft
+ * hover state.
  */
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-neutral-200">
+    <div className="border-line bg-surface shadow-card w-full overflow-x-auto rounded-2xl border">
       <table className="w-full min-w-max text-left text-sm">{children}</table>
     </div>
   );
 }
 
 export function TableHead({ children }: { children: ReactNode }) {
-  return <thead className="border-b border-neutral-200 bg-neutral-50">{children}</thead>;
+  return <thead className="border-line bg-surface-2 border-b">{children}</thead>;
 }
 
 export function TableBody({ children }: { children: ReactNode }) {
-  return <tbody className="divide-y divide-neutral-200">{children}</tbody>;
+  return <tbody className="divide-line divide-y">{children}</tbody>;
 }
 
 export function TableRow({ children, className }: { children: ReactNode; className?: string }) {
-  return <tr className={cn("hover:bg-neutral-50", className)}>{children}</tr>;
+  return (
+    <tr className={cn("hover:bg-surface-2/80 transition-colors duration-150", className)}>
+      {children}
+    </tr>
+  );
 }
 
 export function TableHeaderCell({ children }: { children: ReactNode }) {
   return (
-    <th scope="col" className="px-4 py-3 font-medium text-neutral-700">
+    <th
+      scope="col"
+      className="text-ink-3 px-5 py-3 text-[11px] font-bold tracking-[0.08em] whitespace-nowrap uppercase"
+    >
       {children}
     </th>
   );
 }
 
 export function TableCell({ children }: { children: ReactNode }) {
-  return <td className="px-4 py-3 text-neutral-900">{children}</td>;
+  return <td className="tabular text-ink px-5 py-3.5">{children}</td>;
 }

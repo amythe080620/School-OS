@@ -91,7 +91,10 @@ function SessionDetails({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <p role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+        <p
+          role="alert"
+          className="border-danger/25 bg-danger-soft text-danger rounded-xl border p-4 text-sm"
+        >
           {error}
         </p>
       </div>
@@ -100,7 +103,7 @@ function SessionDetails({ id }: { id: string }) {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-2xl p-4 py-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">
         <SkeletonStack count={4} />
       </div>
     );
@@ -109,9 +112,9 @@ function SessionDetails({ id }: { id: string }) {
   const isClosed = session.status === "closed";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-neutral-900">
+        <h1 className="page-title">
           {session.name} {session.status === "active" && !session.isDeleted && "★"}
         </h1>
         <PermissionGuard permission="academic_session:update">
@@ -126,7 +129,7 @@ function SessionDetails({ id }: { id: string }) {
       </div>
 
       {isClosed && (
-        <p role="status" className="rounded-md bg-neutral-100 p-3 text-sm text-neutral-700">
+        <p role="status" className="rounded-lg bg-neutral-100 p-3 text-sm text-neutral-700">
           This session is closed and read-only.
         </p>
       )}
