@@ -100,7 +100,7 @@ export function QuickLaunch() {
   return (
     <section className="border-line bg-surface shadow-card rounded-2xl border p-4">
       <h2 className="text-ink mb-3 text-sm font-semibold">Quick actions</h2>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
         {allowed.map((launch) => {
           const Icon = launch.icon;
           return (
