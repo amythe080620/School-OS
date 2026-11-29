@@ -27,7 +27,10 @@ export function WelcomeArea({ actions }: { actions?: ReactNode }) {
 
   return (
     <section className="border-line bg-surface shadow-card relative isolate overflow-hidden rounded-2xl border px-5 py-4 sm:px-6">
-      <div aria-hidden="true" className="bg-soft-gradient absolute inset-0 -z-10 opacity-60" />
+      <div
+        aria-hidden="true"
+        className="bg-soft-gradient absolute inset-0 -z-10 opacity-60 dark:opacity-35"
+      />
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">
           <p className="text-ink-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">

@@ -7,8 +7,8 @@ import {
   IconArrowRight,
   IconBuilding,
   IconChart,
-  IconClipboardCheck,
   IconGraduation,
+  IconLayers,
   IconPlus,
   IconPresentation,
   IconReceipt,
@@ -79,7 +79,7 @@ export function DashboardView() {
     <div className="mx-auto w-full max-w-[1400px] space-y-4 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
       <WelcomeArea actions={heroActions} />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard
           label="Students"
           value={formatCount(studentCount)}
@@ -100,24 +100,22 @@ export function DashboardView() {
         />
         {summary ? (
           <>
+            {/* Attendance and collections are shown in detail in TodaySnapshot
+                below, so the KPI row carries complementary figures. */}
             <KpiCard
-              label="Attendance today"
-              value={
-                summary.attendanceToday.rate === null ? "—" : `${summary.attendanceToday.rate}%`
-              }
-              icon={IconClipboardCheck}
+              label="Classes"
+              value={formatCount(counts.classes)}
+              icon={IconLayers}
               tone="emerald"
-              hint={
-                summary.attendanceToday.total > 0
-                  ? `${summary.attendanceToday.present} of ${summary.attendanceToday.total} present`
-                  : "Not marked yet today"
-              }
-              href="/attendance"
+              hint={`${formatCount(counts.sections)} sections · ${formatCount(counts.sessions)} session`}
+              href="/classes"
               isLoading={isLoading}
             />
             <KpiCard
-              label="Fees collected"
-              value={formatInr(Number(summary.totalCollected))}
+              label="Pending fees"
+              value={formatInr(
+                Math.max(0, Number(summary.totalInvoiced) - Number(summary.totalCollected)),
+              )}
               icon={IconReceipt}
               tone="magenta"
               hint={`${summary.outstandingInvoiceCount} invoices outstanding`}
@@ -149,8 +147,8 @@ export function DashboardView() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="min-w-0 space-y-4 xl:col-span-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           {!isLoading && !isSetupComplete(counts) && <SetupChecklist counts={counts} />}
           {summary && <TodaySnapshot summary={summary} />}
           {!isLoading && isSetupComplete(counts) && !summary && (
