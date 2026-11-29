@@ -47,7 +47,7 @@ export function LanguageSwitcher() {
         value={locale}
         onChange={(e) => void handleChange(e.target.value)}
         aria-label="Language"
-        className="border-line bg-surface-2 text-ink-2 hover:border-line-strong hover:text-ink focus-visible:ring-brand/15 h-10 cursor-pointer appearance-none rounded-xl border py-0 pr-3 pl-8 text-xs font-bold transition focus-visible:ring-4 focus-visible:outline-none"
+        className="border-line bg-surface-2 text-ink-2 hover:border-line-strong hover:text-ink focus-visible:ring-brand/15 h-9 cursor-pointer appearance-none rounded-lg border py-0 pr-3 pl-8 text-xs font-bold transition focus-visible:ring-4 focus-visible:outline-none"
       >
         <option value="en">EN</option>
         <option value="hi">हि</option>

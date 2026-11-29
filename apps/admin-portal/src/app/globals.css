@@ -76,17 +76,17 @@
 /* ---------- THERAY Light ("Pristine Canvas") ---------- */
 :root {
   color-scheme: light;
-  --canvas: #f6f7fb;
+  --canvas: #f5f6f8;
   --rail: #ffffff;
   --surface: #ffffff;
   --surface-2: #f8fafc;
   --surface-3: #f1f5f9;
   --elevated: #ffffff;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --ink-3: #64748b;
+  --line: #e6e9ef;
+  --line-strong: #d3d9e2;
+  --ink: #111827;
+  --ink-2: #3f4a5c;
+  --ink-3: #6b7686;
 
   --brand: #2563eb;
   --brand-2: #7c3aed;
@@ -113,32 +113,32 @@
   --glass: rgba(255, 255, 255, 0.82);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
-  --shadow-card-v: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  --shadow-lift-v: 0 8px 20px -4px rgba(37, 99, 235, 0.12);
+  --shadow-card-v: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-lift-v: 0 6px 16px -8px rgba(15, 23, 42, 0.12);
   --shadow-pop-v: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
-  --shadow-glow-v: 0 6px 18px -6px rgba(124, 58, 237, 0.55);
+  --shadow-glow-v: 0 4px 12px -6px rgba(124, 58, 237, 0.35);
 }
 
 /* ---------- THERAY Dark ("Obsidian Tier") ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #12131a;
-  --rail: #191a24;
-  --surface: #20212d;
-  --surface-2: #1a1b25;
-  --surface-3: #282a38;
-  --elevated: #282a38;
-  --line: #353747;
-  --line-strong: #464859;
-  --ink: #f5f5fa;
-  --ink-2: #a5a7b5;
-  --ink-3: #8b8d9f;
+  --canvas: #111317;
+  --rail: #15171c;
+  --surface: #1a1d23;
+  --surface-2: #16181d;
+  --surface-3: #22252d;
+  --elevated: #1f2229;
+  --line: #262a32;
+  --line-strong: #343944;
+  --ink: #e7e9ee;
+  --ink-2: #a1a7b3;
+  --ink-3: #7c8392;
 
   --brand: #7c3aed;
   --brand-2: #8b5cf6;
   --brand-3: #db2777;
   --brand-ink: #c4b5fd;
-  --brand-soft: rgba(139, 92, 246, 0.14);
+  --brand-soft: rgba(139, 92, 246, 0.12);
 
   --success: #34d399;
   --success-soft: rgba(16, 185, 129, 0.13);
@@ -159,22 +159,22 @@
   --glass: rgba(25, 26, 36, 0.78);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5a7b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
-  --shadow-card-v: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
-  --shadow-lift-v: 0 0 0 1px rgba(124, 58, 237, 0.35), 0 10px 28px -6px rgba(0, 0, 0, 0.6);
+  --shadow-card-v: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-lift-v: 0 6px 18px -8px rgba(0, 0, 0, 0.6);
   --shadow-pop-v: 0 12px 32px -4px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --shadow-glow-v: 0 0 18px -2px rgba(124, 58, 237, 0.55);
+  --shadow-glow-v: 0 4px 14px -6px rgba(124, 58, 237, 0.45);
 
   /* Legacy neutral scale, inverted onto the Obsidian ramp. */
-  --color-neutral-50: #1a1b25;
-  --color-neutral-100: #262838;
-  --color-neutral-200: #353747;
-  --color-neutral-300: #464859;
-  --color-neutral-400: #727485;
-  --color-neutral-500: #8b8d9f;
-  --color-neutral-600: #a5a7b5;
-  --color-neutral-700: #c3c5d1;
-  --color-neutral-800: #e0e1e9;
-  --color-neutral-900: #f5f5fa;
+  --color-neutral-50: #16181d;
+  --color-neutral-100: #22252d;
+  --color-neutral-200: #262a32;
+  --color-neutral-300: #343944;
+  --color-neutral-400: #6b7280;
+  --color-neutral-500: #7c8392;
+  --color-neutral-600: #a1a7b3;
+  --color-neutral-700: #c2c7d0;
+  --color-neutral-800: #dde0e6;
+  --color-neutral-900: #e7e9ee;
   --color-neutral-950: #ffffff;
 
   /* Status tints used by existing screens (alerts, pills): light tints
@@ -282,10 +282,10 @@
 
 /* Page-level title used by every module screen. */
 @utility page-title {
-  font-size: 1.625rem;
-  line-height: 2.125rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: 1.375rem;
+  line-height: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 

@@ -7,17 +7,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 export type KpiTone = "blue" | "violet" | "magenta" | "emerald" | "amber";
 
 const TONES: Record<KpiTone, string> = {
-  blue: "bg-[#2563eb]/10 text-[#2563eb] dark:bg-[#3b82f6]/15 dark:text-[#93c5fd]",
-  violet: "bg-[#7c3aed]/10 text-[#7c3aed] dark:bg-[#8b5cf6]/15 dark:text-[#c4b5fd]",
-  magenta: "bg-[#e11d48]/10 text-[#e11d48] dark:bg-[#db2777]/15 dark:text-[#f9a8d4]",
-  emerald: "bg-[#059669]/10 text-[#059669] dark:bg-[#10b981]/15 dark:text-[#6ee7b7]",
-  amber: "bg-[#d97706]/10 text-[#d97706] dark:bg-[#f59e0b]/15 dark:text-[#fcd34d]",
+  blue: "bg-[#2563eb]/10 text-[#2563eb] dark:bg-[#3b82f6]/12 dark:text-[#93b4f5]",
+  violet: "bg-[#7c3aed]/10 text-[#7c3aed] dark:bg-[#8b5cf6]/12 dark:text-[#b9a8f5]",
+  magenta: "bg-[#db2777]/10 text-[#be185d] dark:bg-[#ec4899]/12 dark:text-[#f0a6c8]",
+  emerald: "bg-[#059669]/10 text-[#047857] dark:bg-[#10b981]/12 dark:text-[#7dd3b0]",
+  amber: "bg-[#d97706]/10 text-[#b45309] dark:bg-[#f59e0b]/12 dark:text-[#f2c77a]",
 };
 
 /**
- * KPI card (THERAY metric tile): uppercase label, tinted icon chip,
- * large tabular value, footnote, optional link. `accent` adds the 3px
- * spectrum strip used for the headline metric.
+ * KPI card - compact metric tile: small tinted icon + label, one clear
+ * tabular value, a quiet footnote. Deliberately low-chrome so a row of
+ * four reads calmly at laptop sizes (and at 125-150% display scaling).
  */
 export function KpiCard({
   label,
@@ -26,7 +26,6 @@ export function KpiCard({
   tone = "blue",
   hint,
   href,
-  accent = false,
   isLoading = false,
 }: {
   label: string;
@@ -35,45 +34,41 @@ export function KpiCard({
   tone?: KpiTone;
   hint?: ReactNode;
   href?: string;
-  accent?: boolean;
   isLoading?: boolean;
 }) {
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-ink-3 text-[11px] font-bold tracking-[0.1em] uppercase">{label}</p>
+      <div className="flex items-center gap-2.5">
         <span
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
             TONES[tone],
           )}
         >
-          <Icon size={20} />
+          <Icon size={16} />
         </span>
-      </div>
-      {isLoading ? (
-        <Skeleton className="mt-3 h-9 w-24 rounded-lg" />
-      ) : (
-        <p className="tabular text-ink mt-2 text-[34px] leading-none font-extrabold tracking-tight">
-          {value}
-        </p>
-      )}
-      <div className="text-ink-3 mt-4 flex items-center justify-between gap-2 text-xs">
-        <span className="min-w-0 truncate">{hint}</span>
+        <p className="text-ink-2 min-w-0 truncate text-[13px] font-medium">{label}</p>
         {href && (
           <IconArrowUpRight
-            size={16}
-            className="text-ink-3 group-hover:text-brand-ink shrink-0 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            size={15}
+            className="text-ink-3 ml-auto shrink-0 opacity-0 transition group-hover:opacity-100"
           />
         )}
       </div>
+      {isLoading ? (
+        <Skeleton className="h-7 w-20 rounded-md" />
+      ) : (
+        <p className="tabular text-ink text-[26px] leading-none font-bold tracking-tight">
+          {value}
+        </p>
+      )}
+      <p className="text-ink-3 truncate text-xs">{hint}</p>
     </>
   );
 
   const className = cn(
-    "group block rounded-2xl border border-line bg-surface p-5 shadow-card transition-all duration-200",
-    accent && "accent-top",
-    href && "hover:-translate-y-0.5 hover:border-brand/35 hover:shadow-lift",
+    "group flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card transition-colors duration-200",
+    href && "hover:border-line-strong",
   );
 
   return href ? (

@@ -18,7 +18,7 @@ function Ring({ percent }: { percent: number | null }) {
   const c = 2 * Math.PI * r;
   const value = percent ?? 0;
   return (
-    <div className="relative h-28 w-28 shrink-0">
+    <div className="relative h-24 w-24 shrink-0">
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <defs>
           <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
@@ -42,7 +42,7 @@ function Ring({ percent }: { percent: number | null }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="tabular text-ink text-2xl font-extrabold">
+        <span className="tabular text-ink text-xl font-bold">
           {percent === null ? "—" : `${Math.round(percent)}%`}
         </span>
         <span className="text-ink-3 text-[10px] font-bold tracking-wider uppercase">present</span>
@@ -59,11 +59,11 @@ export function TodaySnapshot({ summary }: { summary: DashboardSummary }) {
   const attendanceRate = summary.attendanceToday.rate;
 
   return (
-    <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-      <div className="border-line bg-surface shadow-card rounded-3xl border p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-ink flex items-center gap-2 text-base font-extrabold tracking-tight">
-            <IconClipboardCheck size={19} className="text-brand-ink" />
+    <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="border-line bg-surface shadow-card rounded-2xl border p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-ink flex items-center gap-2 text-sm font-semibold">
+            <IconClipboardCheck size={16} className="text-brand-ink" />
             Attendance today
           </h2>
           <Link href="/attendance" className="text-brand-ink text-xs font-bold hover:underline">
@@ -75,13 +75,13 @@ export function TodaySnapshot({ summary }: { summary: DashboardSummary }) {
           <dl className="space-y-3 text-sm">
             <div>
               <dt className="text-ink-3 text-xs">Present</dt>
-              <dd className="tabular text-ink text-xl font-extrabold">
+              <dd className="tabular text-ink text-lg font-bold">
                 {summary.attendanceToday.present}
               </dd>
             </div>
             <div>
               <dt className="text-ink-3 text-xs">Marked</dt>
-              <dd className="tabular text-ink text-xl font-extrabold">
+              <dd className="tabular text-ink text-lg font-bold">
                 {summary.attendanceToday.total}
               </dd>
             </div>
@@ -89,10 +89,10 @@ export function TodaySnapshot({ summary }: { summary: DashboardSummary }) {
         </div>
       </div>
 
-      <div className="accent-top border-line bg-surface shadow-card rounded-3xl border p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-ink flex items-center gap-2 text-base font-extrabold tracking-tight">
-            <IconReceipt size={19} className="text-brand-ink" />
+      <div className="border-line bg-surface shadow-card rounded-2xl border p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-ink flex items-center gap-2 text-sm font-semibold">
+            <IconReceipt size={16} className="text-brand-ink" />
             Fee collection
           </h2>
           <Link
@@ -103,21 +103,21 @@ export function TodaySnapshot({ summary }: { summary: DashboardSummary }) {
           </Link>
         </div>
         <p className="text-ink-3 text-[11px] font-bold tracking-[0.1em] uppercase">Collected</p>
-        <p className="tabular text-ink mt-1 text-3xl font-extrabold tracking-tight">
+        <p className="tabular text-ink mt-1 text-2xl font-bold tracking-tight">
           {formatInr(collected)}
         </p>
         <p className="text-ink-3 mt-1 text-xs">of {formatInr(invoiced)} invoiced</p>
-        <div className="bg-surface-3 mt-4 h-2 overflow-hidden rounded-full">
+        <div className="bg-surface-3 mt-3 h-1.5 overflow-hidden rounded-full">
           <div
             className="bg-brand-gradient h-full rounded-full transition-[width] duration-700"
             style={{ width: `${collectionRate}%` }}
           />
         </div>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-          <span className="bg-warning-soft text-warning rounded-full px-2.5 py-1">
+        <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="bg-warning-soft text-warning rounded-full px-2 py-0.5">
             {summary.outstandingInvoiceCount} outstanding
           </span>
-          <span className="bg-info-soft text-info inline-flex items-center gap-1 rounded-full px-2.5 py-1">
+          <span className="bg-info-soft text-info inline-flex items-center gap-1 rounded-full px-2 py-0.5">
             <IconMegaphone size={12} />
             {summary.announcementCount} announcements
           </span>

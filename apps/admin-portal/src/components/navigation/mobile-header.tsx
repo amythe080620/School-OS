@@ -21,7 +21,7 @@ function MobileThemeToggle() {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="border-line bg-surface-2 text-ink-2 flex h-10 w-10 items-center justify-center rounded-xl border"
+      className="border-line bg-surface-2 text-ink-2 flex h-9 w-9 items-center justify-center rounded-lg border"
     >
       {isDark ? <IconSun size={18} /> : <IconMoon size={18} />}
     </button>
@@ -33,13 +33,13 @@ export function MobileHeader() {
 
   return (
     <>
-      <header className="glass border-line sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b px-4 lg:hidden">
+      <header className="glass border-line sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b px-4 lg:hidden">
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="text-ink-2 hover:bg-surface-3 flex h-10 w-10 items-center justify-center rounded-xl transition"
+            className="text-ink-2 hover:bg-surface-3 flex h-9 w-9 items-center justify-center rounded-lg transition"
           >
             <IconMenu size={21} />
           </button>

@@ -98,42 +98,29 @@ export function QuickLaunch() {
   if (allowed.length === 0) return null;
 
   return (
-    <section className="border-line bg-surface shadow-card rounded-3xl border p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-ink-3 text-[11px] font-bold tracking-[0.12em] uppercase">
-          Quick launch
-        </h2>
-        <span className="text-brand-ink text-xs font-semibold">Most used</span>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        {allowed.map((launch, i) => {
+    <section className="border-line bg-surface shadow-card rounded-2xl border p-4">
+      <h2 className="text-ink mb-3 text-sm font-semibold">Quick actions</h2>
+      <div className="grid grid-cols-2 gap-2">
+        {allowed.map((launch) => {
           const Icon = launch.icon;
-          const featured = i === 0;
           return (
             <Link
               key={launch.href}
               href={launch.href}
               className={cn(
-                "group flex min-h-[112px] flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5",
-                featured
-                  ? "bg-brand-gradient shadow-glow border-transparent text-white hover:brightness-110"
-                  : "border-line bg-surface-2 hover:border-brand/35 hover:shadow-lift",
+                "group border-line bg-surface-2 flex items-center gap-2.5 rounded-xl border p-2.5 transition-colors duration-200",
+                "hover:border-line-strong hover:bg-surface-3",
               )}
             >
-              <Icon
-                size={22}
-                className={
-                  featured ? "text-white" : "text-ink-3 group-hover:text-brand-ink transition"
-                }
-              />
-              <div>
-                <p className={cn("text-sm font-bold", featured ? "text-white" : "text-ink")}>
+              <span className="bg-brand-soft text-brand-ink flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                <Icon size={16} />
+              </span>
+              <span className="min-w-0">
+                <span className="text-ink block truncate text-[13px] font-semibold">
                   {launch.label}
-                </p>
-                <p className={cn("text-xs", featured ? "text-white/80" : "text-ink-3")}>
-                  {launch.sub}
-                </p>
-              </div>
+                </span>
+                <span className="text-ink-3 block truncate text-[11.5px]">{launch.sub}</span>
+              </span>
             </Link>
           );
         })}

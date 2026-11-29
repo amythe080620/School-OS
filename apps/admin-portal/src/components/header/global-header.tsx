@@ -15,7 +15,7 @@ export function GlobalHeader() {
   return (
     <header
       aria-label="Global header"
-      className="glass border-line sticky top-0 z-30 hidden h-16 shrink-0 items-center gap-4 border-b px-6 lg:flex xl:px-8"
+      className="glass border-line sticky top-0 z-30 hidden h-14 shrink-0 items-center gap-3 border-b px-6 lg:flex xl:px-8"
     >
       <GlobalSearch />
       <div className="flex flex-1 items-center justify-end gap-2">

@@ -123,18 +123,24 @@ function NavLink({
         aria-current={isActive ? "page" : undefined}
         title={collapsed ? item.label : undefined}
         className={cn(
-          "flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-semibold transition-all duration-150",
+          "relative flex min-h-9 items-center gap-3 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
           collapsed && "justify-center px-0",
           isActive
-            ? "bg-brand-gradient text-white shadow-[0_8px_20px_-8px_rgba(124,58,237,0.7)]"
+            ? "bg-brand-soft text-ink font-semibold"
             : "text-ink-2 hover:bg-surface-3 hover:text-ink",
         )}
       >
+        {isActive && (
+          <span
+            aria-hidden="true"
+            className="bg-brand-gradient absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-full"
+          />
+        )}
         <Icon
-          size={19}
+          size={17}
           className={cn(
             "shrink-0 transition-colors",
-            isActive ? "text-white" : "text-ink-3 group-hover/nav:text-brand-ink",
+            isActive ? "text-brand-ink" : "text-ink-3 group-hover/nav:text-ink-2",
           )}
         />
         {!collapsed && <span className="truncate">{item.label}</span>}
@@ -148,7 +154,7 @@ function NavLink({
           className={cn(
             "absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg opacity-0 transition group-hover/nav:opacity-100 focus-visible:opacity-100",
             isActive
-              ? "text-white/80 hover:bg-white/15 hover:text-white"
+              ? "text-ink-3 hover:bg-surface hover:text-warning"
               : "text-ink-3 hover:bg-surface-2 hover:text-warning",
             isFavorite && !isActive && "text-warning",
           )}
@@ -163,7 +169,7 @@ function NavLink({
 function SectionLabel({ collapsed, children }: { collapsed: boolean; children: string }) {
   if (collapsed) return <div className="bg-line mx-auto my-3 h-px w-8" aria-hidden="true" />;
   return (
-    <h2 className="text-ink-3 mt-5 mb-1.5 px-3 text-[10.5px] font-bold tracking-[0.14em] uppercase">
+    <h2 className="text-ink-3 mt-4 mb-1 px-3 text-[10.5px] font-semibold tracking-[0.12em] uppercase">
       {children}
     </h2>
   );
@@ -180,16 +186,16 @@ function SidebarUserCard({ collapsed }: { collapsed: boolean }) {
     <div className="border-line border-t p-3">
       <div
         className={cn(
-          "border-line bg-surface flex items-center gap-3 rounded-2xl border p-2.5",
+          "border-line bg-surface flex items-center gap-2.5 rounded-xl border p-2",
           collapsed && "flex-col p-2",
         )}
       >
-        <span className="bg-brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white">
+        <span className="bg-brand-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white">
           {me.initials}
         </span>
         {!collapsed && (
           <div className="min-w-0 flex-1">
-            <p className="text-ink truncate text-sm font-bold">{me.name}</p>
+            <p className="text-ink truncate text-[13px] font-semibold">{me.name}</p>
             <p className="text-ink-3 truncate text-xs">{role}</p>
           </div>
         )}
@@ -231,7 +237,7 @@ export function Sidebar() {
     >
       <div
         className={cn(
-          "border-line flex h-16 shrink-0 items-center gap-2 border-b px-4",
+          "border-line flex h-14 shrink-0 items-center gap-2 border-b px-4",
           collapsed ? "justify-center" : "justify-between",
         )}
       >

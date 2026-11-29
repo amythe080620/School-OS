@@ -39,7 +39,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="border-line bg-surface-2 flex items-center gap-0.5 rounded-xl border p-1"
+      className="border-line bg-surface-2 flex items-center gap-0.5 rounded-lg border p-0.5"
     >
       {OPTIONS.map((option) => {
         const Icon = option.icon;
@@ -54,7 +54,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
             title={`${option.label} theme`}
             onClick={() => void choose(option.value)}
             className={cn(
-              "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-all duration-150",
+              "flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-semibold transition-all duration-150",
               active
                 ? "bg-surface text-ink shadow-card ring-line dark:bg-surface-3 ring-1"
                 : "text-ink-3 hover:text-ink",

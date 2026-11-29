@@ -60,18 +60,20 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         className={cn(
-          "hover:bg-surface-3 flex h-11 items-center gap-2.5 rounded-xl py-1 pr-2 pl-1 text-left transition",
+          "hover:bg-surface-3 flex h-10 items-center gap-2 rounded-lg py-1 pr-1.5 pl-1 text-left transition",
           open && "bg-surface-3",
         )}
       >
         <span
           aria-hidden="true"
-          className="bg-brand-gradient shadow-glow flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold text-white"
+          className="bg-brand-gradient flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white"
         >
           {me.initials}
         </span>
         <span className="hidden min-w-0 flex-col leading-tight xl:flex">
-          <span className="text-ink max-w-[160px] truncate text-sm font-bold">{me.name}</span>
+          <span className="text-ink max-w-[160px] truncate text-[13px] font-semibold">
+            {me.name}
+          </span>
           <span className="text-ink-3 text-[11px] font-medium">{role}</span>
         </span>
         <IconChevronDown

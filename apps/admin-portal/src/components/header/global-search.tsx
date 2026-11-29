@@ -118,7 +118,7 @@ export function GlobalSearch() {
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           className={cn(
-            "border-line bg-surface-2 text-ink h-11 w-full rounded-xl border pr-16 pl-10 text-sm",
+            "border-line bg-surface-2 text-ink h-9 w-full rounded-xl border pr-16 pl-10 text-sm",
             "placeholder:text-ink-3 transition-[border-color,box-shadow,background-color] duration-150",
             "hover:border-line-strong focus-visible:border-brand focus-visible:bg-surface focus-visible:ring-brand/15 focus-visible:ring-4 focus-visible:outline-none",
           )}

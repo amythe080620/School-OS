@@ -44,18 +44,18 @@ export function DashboardView() {
       {isSuperAdmin ? (
         <Link
           href="/schools/new"
-          className="bg-brand-gradient shadow-glow inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition hover:brightness-110"
+          className="bg-brand-gradient inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:brightness-110"
         >
-          <IconPlus size={17} strokeWidth={2.4} />
+          <IconPlus size={15} strokeWidth={2.4} />
           Add school
         </Link>
       ) : (
         can("student:create") && (
           <Link
             href="/students/new"
-            className="bg-brand-gradient shadow-glow inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition hover:brightness-110"
+            className="bg-brand-gradient inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold text-white shadow-sm transition hover:brightness-110"
           >
-            <IconPlus size={17} strokeWidth={2.4} />
+            <IconPlus size={15} strokeWidth={2.4} />
             New admission
           </Link>
         )
@@ -63,9 +63,9 @@ export function DashboardView() {
       {can("report:read") && (
         <Link
           href="/reports"
-          className="border-line-strong bg-surface text-ink shadow-card hover:bg-surface-2 inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition"
+          className="border-line bg-surface text-ink hover:bg-surface-2 inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-[13px] font-semibold transition"
         >
-          <IconChart size={17} />
+          <IconChart size={15} />
           View reports
         </Link>
       )}
@@ -76,12 +76,11 @@ export function DashboardView() {
   const teacherCount = summary?.teacherCount ?? counts.teachers;
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="mx-auto w-full max-w-[1400px] space-y-4 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
       <WelcomeArea actions={heroActions} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          accent
           label="Students"
           value={formatCount(studentCount)}
           icon={IconGraduation}
@@ -150,13 +149,13 @@ export function DashboardView() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="min-w-0 space-y-6 xl:col-span-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <div className="min-w-0 space-y-4 xl:col-span-2">
           {!isLoading && !isSetupComplete(counts) && <SetupChecklist counts={counts} />}
           {summary && <TodaySnapshot summary={summary} />}
           {!isLoading && isSetupComplete(counts) && !summary && (
-            <section className="border-line bg-surface shadow-card rounded-3xl border p-6">
-              <h2 className="text-ink text-lg font-extrabold tracking-tight">Academic structure</h2>
+            <section className="border-line bg-surface shadow-card rounded-2xl border p-6">
+              <h2 className="text-ink text-base font-bold tracking-tight">Academic structure</h2>
               <p className="text-ink-2 text-sm">Everything is set up — here is the shape of it.</p>
               <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {(
@@ -173,7 +172,7 @@ export function DashboardView() {
                     className="border-line bg-surface-2 hover:border-brand/35 rounded-2xl border p-4 transition"
                   >
                     <dt className="text-ink-3 text-xs font-semibold">{label}</dt>
-                    <dd className="tabular text-ink mt-1 text-2xl font-extrabold">
+                    <dd className="tabular text-ink mt-1 text-xl font-bold">
                       {formatCount(value)}
                     </dd>
                   </Link>
@@ -182,12 +181,12 @@ export function DashboardView() {
             </section>
           )}
           {isLoading && (
-            <div className="border-line bg-surface shadow-card h-72 rounded-3xl border">
+            <div className="border-line bg-surface shadow-card h-72 rounded-2xl border">
               <div className="skeleton-shimmer m-6 h-6 w-48 rounded-lg" />
               <div className="skeleton-shimmer mx-6 h-4 w-72 rounded-lg" />
             </div>
           )}
-          <section className="border-line bg-surface shadow-card rounded-3xl border p-5 sm:p-6">
+          <section className="border-line bg-surface shadow-card rounded-2xl border p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-ink-3 flex items-center gap-2 text-[11px] font-bold tracking-[0.12em] uppercase">
                 <IconActivity size={15} />
@@ -204,10 +203,10 @@ export function DashboardView() {
           </section>
         </div>
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4">
           <QuickLaunch />
           {isSuperAdmin && (
-            <section className="bg-soft-gradient border-line rounded-3xl border p-5">
+            <section className="bg-soft-gradient border-line rounded-2xl border p-5">
               <div className="flex items-start gap-3">
                 <span className="border-line bg-surface text-brand-ink flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border">
                   <IconUsers size={19} />

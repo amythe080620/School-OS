@@ -65,7 +65,7 @@ export function NotificationBell() {
         type="button"
         onClick={openPanel}
         aria-label={unread > 0 ? `Notifications (${unread} unread)` : "Notifications"}
-        className="border-line bg-surface-2 text-ink-2 hover:border-line-strong hover:text-ink relative flex h-10 w-10 items-center justify-center rounded-xl border transition"
+        className="border-line bg-surface-2 text-ink-2 hover:border-line-strong hover:text-ink relative flex h-9 w-9 items-center justify-center rounded-lg border transition"
       >
         <IconBell size={18} />
         {unread > 0 && (

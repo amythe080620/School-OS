@@ -151,13 +151,13 @@ export function ActivityTimeline({
           return (
             <li
               key={item.id}
-              className="border-line bg-surface-2 flex items-center gap-3 rounded-2xl border px-3.5 py-3"
+              className="border-line bg-surface-2 flex items-center gap-3 rounded-xl border px-3 py-2.5"
             >
-              <span className="border-line bg-surface text-brand-ink flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border">
-                <Icon size={16} />
+              <span className="border-line bg-surface text-brand-ink flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
+                <Icon size={15} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-ink truncate text-sm font-semibold">{meta.label}</p>
+                <p className="text-ink truncate text-[13px] font-semibold">{meta.label}</p>
                 <p className="text-ink-3 text-xs" title={new Date(item.createdAt).toLocaleString()}>
                   {relativeTime(item.createdAt)}
                 </p>
